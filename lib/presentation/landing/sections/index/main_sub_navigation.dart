@@ -37,7 +37,7 @@ class MainNavigation extends StatelessWidget {
                 children: [
                   _mainLink(
                     context,
-                    '/personal',
+                    '/landing',
                     'Personal',
                     currentRoute,
                     isMobile,
@@ -84,7 +84,7 @@ class MainNavigation extends StatelessWidget {
                 children: [
                   _mainLink(
                     context,
-                    '/personal',
+                    '/landing',
                     'Personal',
                     currentRoute,
                     isMobile,

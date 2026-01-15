@@ -40,6 +40,7 @@ dependencies:
   lib: ^0.2.1
   webview_flutter: ^4.0.0
   web: ^1.1.1
+  url_strategy: ^0.2.0
 
 dev_dependencies:
   flutter_test:
@@ -121,6 +122,60 @@ flutter:
     - assets/images/scam-protection.jpg
     - assets/images/digital-assets.jpg
     - assets/images/contact.jpg
+    - assets/images/fix-flip-hero.jpg
+    - assets/images/fix-flip-promo.png
+    - assets/images/dscr-promo.png
+    - assets/images/new-construction.png
+    - assets/images/construction-promo.png
+    - assets/images/home-loans-hero.png
+    - assets/icons/afford.png
+    - assets/images/tool-budget.webp
+    - assets/images/tool-compare.png
+    - assets/images/dscr-hero.jpg
+    - assets/images/tool-arv.webp
+    - assets/images/tool-budget.webp
+    - assets/images/personal-loans-hero.jpg
+    - assets/icons/debt-consolidation.png
+    - assets/icons/funding-speed.png
+    - assets/icons/no-collateral.png
+    - assets/icons/fixed-rate.png
+    - assets/images/deals/Westchester-County-NY.webp
+    - assets/images/deals/Fairfield-County-CT.webp
+    - assets/images/deals/Chemung-County-NY.webp
+    - assets/images/deals/REF-DOW-6.6.25.webp
+    - assets/images/deals/REF-DOW-5.30.25.webp
+    - assets/images/deals/REF-DOW-5.23.25.webp
+    - assets/images/deals/REF-DOW-5.16.25.webp
+    - assets/images/deals/REF-DOW-5.10.25.webp
+    - assets/images/deals/REF-DOW-5.4.25.webp
+    - assets/images/deals/REF-DOW-4.25.25.webp
+    - assets/images/deals/REF-DOW-4.19.25.webp
+    - assets/images/deals/REF-DOW-4.11.25.webp
+    - assets/images/deals/REF-DOW-3.25.25.webp
+    - assets/images/deals/REF-DOW-3.16.25.jpg
+    - assets/images/deals/REF-DOW-3.8.25-1.jpg
+    - assets/images/deals/DOW-3-8-25.jpg
+    - assets/images/deals/DOW-3-1-25-cover.jpg
+    - assets/images/deals/DOW-2-21-25.jpg
+    - assets/images/deals/DOW-2-7-25.jpg
+    - assets/images/deals/DOW-2-1-25-cover.jpg
+    - assets/images/deals/DOW-1-17-25.jpg
+    - assets/images/deals/DOW-11-22-24.jpg
+    - assets/images/deals/DOW-11-08-24.jpg
+    - assets/images/deals/DOW-11-01-24.jpg
+    - assets/images/deals/DOW-10-18-24.jpg
+    - assets/images/deals/DOW-09-27-24.jpg
+    - assets/images/deals/DOW-09-20-24.jpg
+    - assets/images/deals/DOW-09-06-24.jpg
+    - assets/images/deals/DOW-08-30-24.jpg
+    - assets/images/recent-deals-hero.jpg
+    - assets/images/deals/DOW-12-6-24.jpg
+    - assets/images/deals/DOW-12-13-24.jpg
+    - assets/images/deals/DOW-12-20-24.jpg
+    - assets/images/deals/DOW-1-17-25-alt.jpg
+    - assets/images/deals/DOW-1-10-25-cover.jpg
+    - assets/images/favicon.png
+    
 
 
 

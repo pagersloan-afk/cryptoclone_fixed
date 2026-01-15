@@ -70,8 +70,9 @@ class CoinService {
     );
 
     final response = await http.get(uri);
-    if (response.statusCode != 200)
+    if (response.statusCode != 200) {
       throw Exception('Failed to fetch OHLCV data');
+    }
 
     final raw = jsonDecode(response.body) as List<dynamic>;
     return raw.map((e) {

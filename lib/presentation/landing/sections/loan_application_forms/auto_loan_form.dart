@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 class AutoLoanForm extends StatefulWidget {
@@ -83,8 +84,9 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
 
     try {
       final res = await http.post(
-        Uri.parse("http://localhost:3000/submit-auto"), // 🔑 backend route
-        body: body,
+        Uri.parse("https://www.igegvault.com/api/submit-auto"),
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
       );
 
       if (res.statusCode == 200) {
@@ -382,7 +384,7 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),

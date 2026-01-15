@@ -197,7 +197,7 @@ class AutoLoansFAQSection extends StatelessWidget {
                 ),
               ],
             );
-          }).toList(),
+          }),
         ],
       ),
     );

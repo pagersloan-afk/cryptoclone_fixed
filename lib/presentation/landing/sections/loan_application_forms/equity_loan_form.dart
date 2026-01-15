@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class EquityLoanForm extends StatefulWidget {
   const EquityLoanForm({super.key});
@@ -101,8 +102,11 @@ class _EquityLoanFormState extends State<EquityLoanForm> {
 
     try {
       final res = await http.post(
-        Uri.parse("http://localhost:3000/submit-equity"), // 🔑 local dev
-        body: body,
+        Uri.parse(
+          "https://www.igegvault.com/api/submit-equity",
+        ), // 🔑 correct production route
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
       );
 
       if (res.statusCode == 200) {

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class ContactFormSection extends StatefulWidget {
   const ContactFormSection({super.key});
@@ -29,13 +30,14 @@ class _ContactFormSectionState extends State<ContactFormSection> {
     if (_formKey.currentState!.validate()) {
       try {
         final response = await http.post(
-          Uri.parse("https://www.igegvault.com/submit-contact"),
-          body: {
+          Uri.parse("https://www.igegvault.com/api/submit-contact"),
+          headers: {"Content-Type": "application/json"},
+          body: jsonEncode({
             "name": _nameController.text,
             "email": _emailController.text,
             "company": _companyController.text,
             "message": _messageController.text,
-          },
+          }),
         );
 
         debugPrint("Response body: ${response.body}");

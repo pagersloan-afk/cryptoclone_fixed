@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class PersonalLoanForm extends StatefulWidget {
   const PersonalLoanForm({super.key});
@@ -70,8 +71,11 @@ class _PersonalLoanFormState extends State<PersonalLoanForm> {
 
     try {
       final res = await http.post(
-        Uri.parse("http://localhost:3000/submit-personal"), // 🔑 local dev
-        body: body,
+        Uri.parse(
+          "https://www.igegvault.com/api/submit-personal",
+        ), // 🔑 correct production route
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
       );
 
       if (res.statusCode == 200) {
@@ -333,7 +337,7 @@ class _PersonalLoanFormState extends State<PersonalLoanForm> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),

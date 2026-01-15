@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class NewConstructionForm extends StatefulWidget {
   const NewConstructionForm({super.key});
@@ -90,8 +91,11 @@ class _NewConstructionFormState extends State<NewConstructionForm> {
 
     try {
       final res = await http.post(
-        Uri.parse("http://localhost:3000/submit-construction"), // 🔑 local dev
-        body: body,
+        Uri.parse(
+          "https://www.igegvault.com/api/submit-construction",
+        ), // 🔑 correct production route
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
       );
 
       if (res.statusCode == 200) {
@@ -419,7 +423,7 @@ class _NewConstructionFormState extends State<NewConstructionForm> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),

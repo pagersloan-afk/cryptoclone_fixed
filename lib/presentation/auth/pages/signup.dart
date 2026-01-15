@@ -26,6 +26,7 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController _addressLine1Con = TextEditingController();
   final TextEditingController _addressLine2Con = TextEditingController();
   final TextEditingController _postalCodeCon = TextEditingController();
+  final TextEditingController _cityCon = TextEditingController();
 
   String? selectedCountry;
   String? selectedState;
@@ -151,48 +152,13 @@ class _SignupPageState extends State<SignupPage> {
                     ),
 
                     const SizedBox(height: 16),
-                    _buildDropdown(
-                      'Country',
-                      selectedCountry,
-                      allCountries.map((c) => c['name'] as String).toList(),
-                      (value) {
-                        setState(() {
-                          selectedCountry = value;
-                          selectedState = null;
-                          selectedCity = null;
-                        });
-                      },
-                    ),
+                    _buildField('Country', controller: TextEditingController()),
 
                     const SizedBox(height: 16),
-                    _buildDropdown(
-                      'State',
-                      selectedState,
-                      allStates
-                          .where(
-                            (s) =>
-                                s['country_code'] ==
-                                getCountryCode(selectedCountry),
-                          )
-                          .map((s) => s['name'] as String)
-                          .toList(),
-                      (value) {
-                        setState(() {
-                          selectedState = value;
-                          selectedCity = null;
-                        });
-                      },
-                    ),
+                    _buildField('State', controller: TextEditingController()),
 
                     const SizedBox(height: 16),
-                    _buildDropdown(
-                      'City',
-                      selectedCity,
-                      getCitiesForState(selectedCountry, selectedState),
-                      (value) {
-                        setState(() => selectedCity = value);
-                      },
-                    ),
+                    _buildField('City', controller: _cityCon),
 
                     _buildField('Postal Code', controller: _postalCodeCon),
                     const SizedBox(height: 24),
@@ -235,6 +201,60 @@ class _SignupPageState extends State<SignupPage> {
     );
   }
 
+  Widget _buildAutocompleteField({
+    required String label,
+    required TextEditingController controller,
+    required List<String> options,
+    required ValueChanged<String> onSelected,
+  }) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Autocomplete<String>(
+        optionsBuilder: (TextEditingValue textEditingValue) {
+          return options.where(
+            (option) => option.toLowerCase().contains(
+              textEditingValue.text.toLowerCase(),
+            ),
+          );
+        },
+        onSelected: onSelected,
+        fieldViewBuilder:
+            (context, textFieldController, focusNode, onFieldSubmitted) {
+              return TextFormField(
+                controller: controller,
+                focusNode: focusNode,
+                style: const TextStyle(color: Colors.white),
+                decoration: InputDecoration(
+                  labelText: label,
+                  labelStyle: const TextStyle(color: Colors.white70),
+                ),
+                validator: (value) =>
+                    value == null || value.isEmpty ? 'Required' : null,
+              );
+            },
+        optionsViewBuilder: (context, onSelected, options) {
+          return Material(
+            color: Colors.grey[900],
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              itemCount: options.length,
+              itemBuilder: (context, index) {
+                final option = options.elementAt(index);
+                return ListTile(
+                  title: Text(
+                    option,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  onTap: () => onSelected(option),
+                );
+              },
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Widget _buildField(
     String label, {
     required TextEditingController controller,
@@ -270,13 +290,24 @@ class _SignupPageState extends State<SignupPage> {
       child: DropdownButtonFormField<String>(
         initialValue: selectedValue,
         items: items
-            .map((item) => DropdownMenuItem(value: item, child: Text(item)))
+            .map(
+              (item) => DropdownMenuItem(
+                value: item,
+                child: Text(
+                  item,
+                  style: const TextStyle(color: Colors.white), // ✅ White text
+                ),
+              ),
+            )
             .toList(),
         onChanged: isLoading ? null : onChanged,
         decoration: InputDecoration(
           labelText: label,
           labelStyle: const TextStyle(color: Colors.white70),
         ),
+        dropdownColor: Colors.grey[900], // ✅ Dark dropdown background
+        iconEnabledColor: Colors.white, // ✅ White dropdown arrow
+        style: const TextStyle(color: Colors.white), // ✅ Selected item text
         validator: (val) => val == null || val.isEmpty ? 'Required' : null,
       ),
     );
@@ -307,7 +338,7 @@ class _SignupPageState extends State<SignupPage> {
             'phoneNumber': _phoneCon.text.trim(),
             'addressLine1': _addressLine1Con.text.trim(),
             'addressLine2': _addressLine2Con.text.trim(),
-            'city': selectedCity ?? '',
+            'city': _cityCon.text.trim(),
             'state': selectedState ?? '',
             'country': selectedCountry ?? '',
             'postalCode': _postalCodeCon.text.trim(),
@@ -385,6 +416,8 @@ class _SignupPageState extends State<SignupPage> {
     _addressLine1Con.dispose();
     _addressLine2Con.dispose();
     _postalCodeCon.dispose();
+    _cityCon.dispose();
+
     super.dispose();
   }
 }

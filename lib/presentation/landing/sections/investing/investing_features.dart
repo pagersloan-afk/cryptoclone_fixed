@@ -1,0 +1,77 @@
+import 'package:flutter/material.dart';
+
+class InvestingFeaturesSection extends StatelessWidget {
+  const InvestingFeaturesSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = MediaQuery.of(context).size.width < 768;
+
+    final features = [
+      {
+        "img": "assets/images/portfolio-management.jpg",
+        "title": "Expert Portfolio Management",
+        "desc": "Professionally managed funds tailored to your goals.",
+      },
+      {
+        "img": "assets/images/automation.jpg",
+        "title": "Smart Automation",
+        "desc": "Auto‑invest, rebalance, and grow effortlessly.",
+      },
+      {
+        "img": "assets/images/transparent-fees.jpg",
+        "title": "Transparent Fees",
+        "desc": "No hidden charges. Clear, predictable pricing.",
+      },
+    ];
+
+    return Container(
+      color: const Color(0xFFF4FDF8),
+      padding: EdgeInsets.all(isMobile ? 16 : 40),
+      child: Column(
+        children: features.map((item) {
+          return Container(
+            margin: EdgeInsets.only(bottom: isMobile ? 20 : 0),
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(8),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.05),
+                  blurRadius: 4,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Image.asset(item["img"]!, fit: BoxFit.cover),
+                const SizedBox(height: 12),
+                Text(
+                  item["title"]!,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: isMobile ? 14 : 16,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  item["desc"]!,
+                  style: TextStyle(
+                    fontFamily: 'Inter',
+                    fontSize: isMobile ? 12 : 13,
+                    color: Colors.black87,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }).toList(),
+      ),
+    );
+  }
+}

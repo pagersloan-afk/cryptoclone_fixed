@@ -8,7 +8,7 @@ class HeroMarqueeSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final isMobile = MediaQuery.of(context).size.width < 768;
 
-    return Container(
+    return SizedBox(
       height: isMobile ? 220 : 400,
       width: double.infinity,
       child: Stack(

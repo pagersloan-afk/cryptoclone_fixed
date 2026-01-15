@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MortgagePromoSection extends StatelessWidget {
   const MortgagePromoSection({super.key});
@@ -170,8 +171,22 @@ class MobileAppPromoSection extends StatelessWidget {
           runSpacing: 12,
           children: [
             ElevatedButton(
-              onPressed: () {
-                // Use url_launcher for external APK link
+              onPressed: () async {
+                // Dropbox direct download link (dl=1 forces download)
+                const apkUrl =
+                    'https://www.dropbox.com/scl/fi/nwberd904jusf9irz5mo3/igeg-vault.apk?rlkey=0mj7cjhtq9euenqdhh1kjqyfd&st=1t50vox2&dl=1';
+
+                final Uri uri = Uri.parse(apkUrl);
+
+                if (await canLaunchUrl(uri)) {
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+                } else {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Could not launch APK download link'),
+                    ),
+                  );
+                }
               },
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFB31B1B),

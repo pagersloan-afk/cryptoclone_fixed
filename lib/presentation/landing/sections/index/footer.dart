@@ -161,7 +161,14 @@ class PremiumFooter extends StatelessWidget {
   // 🔗 Footer link
   Widget _footerLink(BuildContext context, String label, bool isMobile) {
     return InkWell(
-      onTap: () {},
+      onTap: () {
+        // Navigate to LegalPage with section argument
+        Navigator.pushNamed(
+          context,
+          '/legal',
+          arguments: label.toLowerCase().replaceAll(" ", "-"),
+        );
+      },
       child: Text(
         label,
         style: TextStyle(

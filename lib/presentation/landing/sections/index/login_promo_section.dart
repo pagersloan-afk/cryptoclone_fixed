@@ -176,7 +176,7 @@ class LoginPromoSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Say hello to convenient checking",
+            "Say hello to smarter investing",
             style: TextStyle(
               fontFamily: 'Inter',
               fontWeight: FontWeight.bold,
@@ -186,7 +186,7 @@ class LoginPromoSection extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           Text(
-            "Explore our checking options and choose the right account for you",
+            "Explore our portfolio options and choose the strategy that grows with you",
             style: TextStyle(
               fontFamily: 'Inter',
               fontSize: isMobile ? 13 : 14,

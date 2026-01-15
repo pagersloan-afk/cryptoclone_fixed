@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class MutualFundForm extends StatefulWidget {
   final String? preselectedFund;
@@ -87,9 +88,10 @@ class _MutualFundFormState extends State<MutualFundForm> {
     try {
       final res = await http.post(
         Uri.parse(
-          "http://localhost:3000/submit-mutual-fund",
-        ), // 🔑 backend route
-        body: body,
+          "https://www.igegvault.com/api/submit-mutual-fund",
+        ), // 🔑 production route
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
       );
 
       if (res.statusCode == 200) {
@@ -186,35 +188,54 @@ class _MutualFundFormState extends State<MutualFundForm> {
 
   @override
   Widget build(BuildContext context) {
-    // Page shell styled to mirror your CSS (padding, background, card)
     return Scaffold(
       body: Container(
         color: const Color(0xFFF9F9F9),
-        padding: const EdgeInsets.all(24), // .mutual-fund-form-section padding
+        padding: const EdgeInsets.all(24),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 700),
             child: Container(
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(
-                  12,
-                ), // .mutual-fund-form radius
+                borderRadius: BorderRadius.circular(12),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color.fromRGBO(0, 0, 0, 0.05), // match CSS shadow
+                    color: Color.fromRGBO(0, 0, 0, 0.05),
                     blurRadius: 20,
                     offset: Offset(0, 0),
                   ),
                 ],
               ),
-              padding: const EdgeInsets.all(24), // .mutual-fund-form padding
+              padding: const EdgeInsets.all(24),
               child: Form(
                 key: _formKey,
                 child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      // 🔙 BACK BUTTON (added here)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(
+                            Icons.arrow_back,
+                            color: Colors.black87,
+                          ),
+                          label: const Text(
+                            "Back",
+                            style: TextStyle(
+                              fontFamily: 'Inter',
+                              fontSize: 14,
+                              color: Colors.black87,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      // Title
                       const Text(
                         "Apply for a Mutual Fund",
                         style: TextStyle(
@@ -224,6 +245,7 @@ class _MutualFundFormState extends State<MutualFundForm> {
                         ),
                       ),
                       const SizedBox(height: 8),
+
                       const Text(
                         "Unlock your financial future with our robo-investing platform. "
                         "Choose a fund, enter your details, and start your journey.",
@@ -305,8 +327,9 @@ class _MutualFundFormState extends State<MutualFundForm> {
                                 if (v == null || v.isEmpty) return null;
                                 final n = int.tryParse(v);
                                 if (n == null) return "Enter numbers only";
-                                if (n < 0 || n > 99)
+                                if (n < 0 || n > 99) {
                                   return "Must be between 0 and 99";
+                                }
                                 return null;
                               },
                             ),
@@ -425,7 +448,7 @@ class _MutualFundFormState extends State<MutualFundForm> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),

@@ -1,22 +1,24 @@
 require('dotenv').config();
 
 const express = require('express');
-const path = require('path');
 const bodyParser = require('body-parser');
 const cors = require('cors');
+const path = require('path');
 const fs = require('fs');
+
 const submitRoute = require('./backend/routes/submit');
 const ibmRoute = require('./backend/routes/ibm');
-const admin = require('firebase-admin');
-
-const serviceAccount = require('./igeg-vault-firebase-adminsdk-fbsvc-d6d458cd69.json');
+const db = require('./backend/routes/firebase');
 
 const app = express();
 
-// 🔹 Enable CORS (allow all localhost ports in dev, restrict in prod)
+// Trust proxy for accurate req.ip behind Nginx
+app.set('trust proxy', true);
+
+// 🔹 Enable CORS
 app.use(cors({
   origin: (origin, callback) => {
-    if (!origin) return callback(null, true); // allow curl/Postman
+    if (!origin) return callback(null, true);
     if (
       origin.startsWith('http://localhost') ||
       origin.startsWith('http://127.0.0.1') ||
@@ -30,60 +32,24 @@ app.use(cors({
   allowedHeaders: ['Content-Type'],
 }));
 
-// 🔹 Initialize Firebase Admin
-try {
-  if (!admin.apps.length) {
-    admin.initializeApp({
-      credential: admin.credential.cert(serviceAccount),
-    });
-    console.log('✅ Firebase Admin initialized');
-  }
-} catch (err) {
-  console.error('❌ Firebase Admin init error:', err);
-}
-
-// Middleware
+// 🔹 Body parsing
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 
-// 🔹 Serve Flutter app under /app (inside landing/app)
-app.use('/app', express.static(path.join(__dirname, 'landing', 'app')));
+// 🔹 Mount API routes FIRST
+app.use('/api', submitRoute);
+app.use('/api', ibmRoute);
 
-// 🔹 Catch-all for Flutter app routes
-app.get(/^\/app(\/.*)?$/, (req, res) => {
-  res.sendFile(path.join(__dirname, 'landing', 'app', 'index.html'));
+// 🔹 Debug: list registered routes
+console.log('Mounted submitRoute:', submitRoute);
+app._router.stack.forEach(r => {
+  if (r.route) {
+    console.log('Registered route:', r.route.path, '-', Object.keys(r.route.methods));
+  }
 });
 
-// 🔹 Serve landing site at root
-app.use('/', express.static(path.join(__dirname, 'landing')));
-
-// Explicit static routes
-[
-  'fix-and-flip',
-  'dscr-rental',
-  'new-construction',
-  'recent-deals',
-  'home-loans',
-  'personal-loans',
-  'mutual-funds',
-  'auto-loans',
-  'about',
-  'investing',
-  'commercial',
-  'apply',
-  'contact'
-].forEach(page => {
-  app.get(`/${page}`, (req, res) => {
-    res.sendFile(path.resolve(__dirname, 'landing', `${page}.html`));
-  });
-});
-
-// Routes
-app.use('/', submitRoute);
-app.use('/', ibmRoute);
-
-// 🔹 IBM Kubernetes Key Validation Route
-app.post('/validate-ibm-key', async (req, res) => {
+// 🔹 IBM Key Validation Route
+app.post('/api/validate-ibm-key', async (req, res) => {
   try {
     const { productKey } = req.body;
     console.log('🔍 Received IBM key:', productKey);
@@ -95,10 +61,9 @@ app.post('/validate-ibm-key', async (req, res) => {
   }
 });
 
-// Health check
-app.get('/ping-firebase', async (req, res) => {
+// 🔹 Firebase Health Check
+app.get('/api/ping-firebase', async (_req, res) => {
   try {
-    const db = admin.firestore();
     await db.collection('SystemConfig').limit(1).get();
     res.json({ ok: true, message: 'Firebase connected!' });
   } catch (err) {
@@ -107,7 +72,7 @@ app.get('/ping-firebase', async (req, res) => {
   }
 });
 
-// 🔹 Catch-all route: serve file if exists, else fallback to landing index.html
+// 🔹 Catch-all LAST (serves landing pages)
 app.get(/.*/, (req, res) => {
   const requestedPath = req.path.replace(/^\/+/, '');
   const filePath = path.join(__dirname, 'landing', `${requestedPath}.html`);
@@ -133,5 +98,5 @@ app.get(/.*/, (req, res) => {
 // ✅ Start server
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`✅ Server running on http://localhost:${PORT}`);
+  console.log(`✅ API server running on http://localhost:${PORT}`);
 });

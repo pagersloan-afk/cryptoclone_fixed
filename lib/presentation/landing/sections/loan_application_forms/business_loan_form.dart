@@ -111,7 +111,8 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
 
     try {
       final res = await http.post(
-        Uri.parse("https://www.igegvault.com/submit-business"),
+        Uri.parse("https://www.igegvault.com/api/submit-business"),
+        headers: {"Content-Type": "application/json"},
         body: body,
       );
 

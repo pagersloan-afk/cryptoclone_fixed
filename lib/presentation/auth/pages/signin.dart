@@ -88,15 +88,41 @@ class _SigninPageState extends State<SigninPage> {
   Widget _signinText(BuildContext context) {
     return const Text(
       'Sign in',
-      style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+      style: TextStyle(
+        fontSize: 32,
+        fontWeight: FontWeight.bold,
+        color: Colors.white, // ✅ ensures visibility on dark background
+      ),
     );
   }
 
   Widget _emailField(BuildContext context) {
     return TextField(
       controller: _emailCon,
-      decoration: const InputDecoration(hintText: 'Enter Email'),
       keyboardType: TextInputType.emailAddress,
+      style: const TextStyle(
+        color: Colors.white, // ✅ visible input text
+        fontSize: 16,
+      ),
+      decoration: InputDecoration(
+        hintText: 'Enter Email',
+        hintStyle: const TextStyle(
+          color: Colors.white70, // ✅ visible hint
+          fontSize: 14,
+        ),
+        labelText: 'Email',
+        labelStyle: const TextStyle(
+          color: Colors.white, // ✅ visible label
+          fontSize: 14,
+        ),
+        border: const OutlineInputBorder(),
+        enabledBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.white24),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.white),
+        ),
+      ),
     );
   }
 

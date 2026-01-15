@@ -137,7 +137,7 @@ class _DepositSheetState extends State<DepositSheet> {
             ),
             const SizedBox(height: 20),
             DropdownButtonFormField<String>(
-              value: _selectedNetwork,
+              initialValue: _selectedNetwork,
               dropdownColor: const Color(0xFF1D1E33),
               style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(

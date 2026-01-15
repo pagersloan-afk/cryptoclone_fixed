@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class DSCRForm extends StatefulWidget {
   const DSCRForm({super.key});
@@ -90,8 +91,11 @@ class _DSCRFormState extends State<DSCRForm> {
 
     try {
       final res = await http.post(
-        Uri.parse("http://localhost:3000/submit-dscr"), // 🔑 local dev
-        body: body,
+        Uri.parse(
+          "https://www.igegvault.com/api/submit-dscr",
+        ), // 🔑 correct production route
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
       );
 
       if (res.statusCode == 200) {
@@ -419,7 +423,7 @@ class _DSCRFormState extends State<DSCRForm> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),

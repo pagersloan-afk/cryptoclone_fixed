@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class FixFlipForm extends StatefulWidget {
   const FixFlipForm({super.key});
@@ -74,8 +75,11 @@ class _FixFlipFormState extends State<FixFlipForm> {
 
     try {
       final res = await http.post(
-        Uri.parse("http://localhost:3000/submit-fix-flip"), // 🔑 local dev
-        body: body,
+        Uri.parse(
+          "https://www.igegvault.com/api/submit-fix-flip",
+        ), // 🔑 correct production route
+        headers: {"Content-Type": "application/json"},
+        body: jsonEncode(body),
       );
 
       if (res.statusCode == 200) {
@@ -378,7 +382,7 @@ class _FixFlipFormState extends State<FixFlipForm> {
     return Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: DropdownButtonFormField<String>(
-        value: value,
+        initialValue: value,
         decoration: InputDecoration(
           labelText: label,
           border: const OutlineInputBorder(),

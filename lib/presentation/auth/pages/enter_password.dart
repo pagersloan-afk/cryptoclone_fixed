@@ -149,13 +149,20 @@ class EnterPasswordPage extends StatelessWidget {
       children: [
         const Text(
           'Sign in',
-          style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 32,
+            fontWeight: FontWeight.bold,
+            color: Colors.white, // ✅ ensures visibility on dark background
+          ),
         ),
         const SizedBox(height: 8),
         if (signinReq.email != null && signinReq.email!.isNotEmpty)
           Text(
             'Email: ${signinReq.email}',
-            style: const TextStyle(fontSize: 16, color: Colors.grey),
+            style: const TextStyle(
+              fontSize: 16,
+              color: Colors.grey, // ✅ soft contrast for secondary info
+            ),
           ),
       ],
     );
@@ -165,7 +172,29 @@ class EnterPasswordPage extends StatelessWidget {
     return TextField(
       controller: _passwordCon,
       obscureText: true,
-      decoration: const InputDecoration(hintText: 'Enter Password'),
+      style: const TextStyle(
+        color: Colors.white, // ✅ visible input text
+        fontSize: 16,
+      ),
+      decoration: InputDecoration(
+        labelText: 'Password',
+        labelStyle: const TextStyle(
+          color: Colors.white, // ✅ visible label
+          fontSize: 14,
+        ),
+        hintText: 'Enter Password',
+        hintStyle: const TextStyle(
+          color: Colors.white70, // ✅ visible hint
+          fontSize: 14,
+        ),
+        border: const OutlineInputBorder(),
+        enabledBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.white24),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.white),
+        ),
+      ),
     );
   }
 
@@ -189,6 +218,10 @@ class EnterPasswordPage extends StatelessWidget {
   Widget _forgotPassword(BuildContext context) {
     return Text.rich(
       TextSpan(
+        style: const TextStyle(
+          color: Colors.white, // ✅ ensures "Forgot password?" is readable
+          fontSize: 14,
+        ),
         children: [
           const TextSpan(text: "Forgot password? "),
           TextSpan(
@@ -199,7 +232,7 @@ class EnterPasswordPage extends StatelessWidget {
               },
             style: TextStyle(
               fontWeight: FontWeight.bold,
-              color: Theme.of(context).colorScheme.primary,
+              color: Theme.of(context).colorScheme.primary, // ✅ branded link
               decoration: TextDecoration.underline,
             ),
           ),

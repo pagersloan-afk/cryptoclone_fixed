@@ -1,0 +1,107 @@
+import 'package:flutter/material.dart';
+
+class PremierHeroSection extends StatelessWidget {
+  const PremierHeroSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final isMobile = MediaQuery.of(context).size.width < 768;
+
+    return Container(
+      width: double.infinity,
+      height: isMobile ? null : 540,
+      decoration: const BoxDecoration(
+        image: DecorationImage(
+          image: AssetImage("assets/images/premier-hero.jpg"),
+          fit: BoxFit.cover,
+        ),
+      ),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [
+              Colors.black.withOpacity(0.55),
+              Colors.black.withOpacity(0.25),
+            ],
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+          ),
+        ),
+        padding: EdgeInsets.symmetric(
+          horizontal: isMobile ? 16 : 40,
+          vertical: isMobile ? 24 : 60,
+        ),
+        alignment: Alignment.center,
+        child: Container(
+          padding: EdgeInsets.all(isMobile ? 20 : 36),
+          decoration: BoxDecoration(
+            color: Colors.white.withOpacity(0.92),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: Colors.black12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.15),
+                blurRadius: 16,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          constraints: BoxConstraints(maxWidth: isMobile ? 360 : 540),
+          child: Column(
+            crossAxisAlignment: isMobile
+                ? CrossAxisAlignment.center
+                : CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Premier Banking",
+                textAlign: isMobile ? TextAlign.center : TextAlign.start,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: isMobile ? 22 : 32,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF1A1A1A),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                "Exclusive benefits, personalized guidance, and premium financial solutions designed for your success.",
+                textAlign: isMobile ? TextAlign.center : TextAlign.start,
+                style: TextStyle(
+                  fontFamily: 'Inter',
+                  fontSize: isMobile ? 13 : 15,
+                  color: Colors.black87,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 20),
+              SizedBox(
+                width: isMobile ? double.infinity : null,
+                child: ElevatedButton(
+                  onPressed: () {},
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: const Color(0xFF6A1B9A),
+                    foregroundColor: Colors.white,
+                    padding: EdgeInsets.symmetric(
+                      vertical: isMobile ? 12 : 14,
+                      horizontal: 32,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  ),
+                  child: const Text(
+                    "Explore Premier Benefits",
+                    style: TextStyle(
+                      fontFamily: 'Inter',
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
