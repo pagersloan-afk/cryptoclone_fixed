@@ -29,7 +29,9 @@ class BinanceService {
     Uri url;
     if (kIsWeb) {
       // Use a public CORS proxy for web only
-      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+      url = Uri.parse(
+        'https://igegvault.com/proxy?url=${Uri.encodeComponent(baseUrl)}',
+      );
     } else {
       url = Uri.parse(baseUrl);
     }
@@ -59,7 +61,9 @@ class BinanceService {
         'https://api.binance.com/api/v3/ticker/24hr?symbol=$symbol';
     Uri url;
     if (kIsWeb) {
-      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+      url = Uri.parse(
+        'https://igegvault.com/proxy?url=${Uri.encodeComponent(baseUrl)}',
+      );
     } else {
       url = Uri.parse(baseUrl);
     }

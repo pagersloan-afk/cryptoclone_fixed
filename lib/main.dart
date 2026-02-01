@@ -25,7 +25,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'presentation/splash/bloc/splash_cubit.dart';
 import 'presentation/splash/pages/splash.dart';
 import 'presentation/auth/pages/signin.dart';

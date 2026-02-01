@@ -1,6 +1,5 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Shared CoinGecko cache/service to prevent rate limiting and share data across widgets.
 class SharedCoinGeckoService {

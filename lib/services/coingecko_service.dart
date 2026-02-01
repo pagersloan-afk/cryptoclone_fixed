@@ -7,9 +7,12 @@ class CoinGeckoService {
   Future<List<TradeData>> fetchOHLC(String coinId, int days) async {
     String baseUrl =
         'https://api.coingecko.com/api/v3/coins/$coinId/ohlc?vs_currency=usd&days=$days';
+
     Uri url;
     if (kIsWeb) {
-      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+      url = Uri.parse(
+        'https://igegvault.com/proxy?url=${Uri.encodeComponent(baseUrl)}',
+      );
     } else {
       url = Uri.parse(baseUrl);
     }

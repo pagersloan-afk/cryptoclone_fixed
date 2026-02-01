@@ -9,7 +9,9 @@ class BinancePortfolioService {
     String baseUrl = 'https://api.binance.com/api/v3/ticker/price';
     Uri url;
     if (kIsWeb) {
-      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+      url = Uri.parse(
+        'https://igegvault.com/proxy?url=${Uri.encodeComponent(baseUrl)}',
+      );
     } else {
       url = Uri.parse(baseUrl);
     }
@@ -66,7 +68,9 @@ class BinancePortfolioService {
         'https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT';
     Uri url;
     if (kIsWeb) {
-      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+      url = Uri.parse(
+        'https://igegvault.com/proxy?url=${Uri.encodeComponent(baseUrl)}',
+      );
     } else {
       url = Uri.parse(baseUrl);
     }
