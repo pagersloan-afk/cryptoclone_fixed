@@ -1,3 +1,4 @@
+import 'dart:html' as html;
 import 'package:ecommerce_app/presentation/landing/sections/contact/contact_form_section.dart';
 import 'package:ecommerce_app/presentation/landing/sections/contact/section_1.dart';
 import 'package:ecommerce_app/presentation/landing/sections/contact/section_2.dart';
@@ -6,8 +7,28 @@ import 'package:ecommerce_app/presentation/landing/sections/index/main_sub_navig
 import 'package:flutter/material.dart';
 import '../sections/index/header_section.dart';
 
-class ContactPage extends StatelessWidget {
+class ContactPage extends StatefulWidget {
   const ContactPage({super.key});
+
+  @override
+  State<ContactPage> createState() => _ContactPageState();
+}
+
+class _ContactPageState extends State<ContactPage> {
+  @override
+  void initState() {
+    super.initState();
+
+    // ⭐ Show map ONLY on this page
+    html.document.body?.classes.add('contact-page');
+  }
+
+  @override
+  void dispose() {
+    // ⭐ Hide map when leaving this page
+    html.document.body?.classes.remove('contact-page');
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +46,6 @@ class ContactPage extends StatelessWidget {
             ContactLocationSection(),
             SizedBox(height: 30),
             PremiumFooter(),
-            // Add promo, product grid, footer here
           ],
         ),
       ),

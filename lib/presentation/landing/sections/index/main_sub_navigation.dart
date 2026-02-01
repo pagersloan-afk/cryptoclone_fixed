@@ -77,6 +77,13 @@ class MainNavigation extends StatelessWidget {
                     currentRoute,
                     isMobile,
                   ),
+                  _mainLink(
+                    context,
+                    '/press',
+                    'Press & Media',
+                    currentRoute,
+                    isMobile,
+                  ),
                 ],
               )
             : Row(
@@ -121,6 +128,13 @@ class MainNavigation extends StatelessWidget {
                     context,
                     '/about',
                     'About IGEG',
+                    currentRoute,
+                    isMobile,
+                  ),
+                  _mainLink(
+                    context,
+                    '/press',
+                    'Press & Media',
                     currentRoute,
                     isMobile,
                   ),

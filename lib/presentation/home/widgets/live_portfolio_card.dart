@@ -10,12 +10,14 @@ class LivePortfolioCard extends StatefulWidget {
   final VoidCallback onDeposit;
   final VoidCallback onWithdraw;
   final void Function(PortfolioItem) onSend;
+  final double changePercent;
 
   const LivePortfolioCard({
     super.key,
     required this.onDeposit,
     required this.onWithdraw,
     required this.onSend,
+    required this.changePercent,
   });
 
   @override
@@ -24,31 +26,11 @@ class LivePortfolioCard extends StatefulWidget {
 
 class _LivePortfolioCardState extends State<LivePortfolioCard> {
   late Stream<List<PortfolioItem>> _portfolioStream;
-  double _changePercent = 0.0;
-  bool _hasLoadedChange = false;
 
   @override
   void initState() {
     super.initState();
     _portfolioStream = _streamPortfolio();
-  }
-
-  Future<void> _loadChartData(String coinId) async {
-    try {
-      final data = await CoinService.fetchOHLCV(coinId, '24h', 100);
-      if (data.isNotEmpty) {
-        final open = data.first.open;
-        final close = data.last.close;
-        final change = open != 0 ? ((close - open) / open) * 100 : 0.0;
-
-        if (!mounted) return;
-        setState(() {
-          _changePercent = change;
-        });
-      }
-    } catch (e) {
-      debugPrint('Chart load error: $e');
-    }
   }
 
   Stream<List<PortfolioItem>> _streamPortfolio() async* {
@@ -123,7 +105,7 @@ class _LivePortfolioCardState extends State<LivePortfolioCard> {
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
           return PortfolioCard(
             balance: '0.00 USD',
-            changePercent: 0.0,
+            changePercent: widget.changePercent,
             onDeposit: widget.onDeposit,
             onWithdraw: widget.onWithdraw,
             onSend: (_) {},
@@ -142,15 +124,9 @@ class _LivePortfolioCardState extends State<LivePortfolioCard> {
         final totalValue = items.fold(0.0, (sum, i) => sum + i.value);
         final topAsset = items.first;
 
-        // ✅ Dynamically load percent change for top asset
-        if (!_hasLoadedChange) {
-          _hasLoadedChange = true;
-          _loadChartData(topAsset.name.toLowerCase()); // Use CoinGecko ID
-        }
-
         return PortfolioCard(
           balance: '${formatter.format(totalValue)} USD',
-          changePercent: _changePercent,
+          changePercent: widget.changePercent,
           onDeposit: widget.onDeposit,
           onWithdraw: widget.onWithdraw,
           onSend: widget.onSend,

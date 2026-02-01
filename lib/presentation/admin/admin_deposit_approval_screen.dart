@@ -8,20 +8,60 @@ class AdminDepositApprovalScreen extends StatelessWidget {
     String depositId,
     Map<String, dynamic> deposit,
   ) async {
-    final assetAmount = deposit['assetAmount'];
-    final assetType = deposit['assetType'];
+    final assetAmount = (deposit['assetAmount'] as num?)?.toDouble() ?? 0.0;
+    final assetType = (deposit['assetType'] ?? '').toString().toUpperCase();
+    final userId = deposit['userId'] ?? '';
 
+    // 1. Approve the deposit
     await FirebaseFirestore.instance
         .collection('deposits')
         .doc(depositId)
         .update({
-          'status': 'approved', // ✅ Only update status
-          'assetAmount': assetAmount, // ✅ Preserve original value
+          'status': 'approved',
+          'assetAmount': assetAmount,
           'assetType': assetType,
         });
 
+    // 2. Update user's holdings (increment or set asset amount) and accountBalance
+    final userRef = FirebaseFirestore.instance.collection('Users').doc(userId);
+    final holdingRef = userRef.collection('holdings').doc(assetType);
+    await FirebaseFirestore.instance.runTransaction((transaction) async {
+      // Update holdings
+      final holdingSnap = await transaction.get(holdingRef);
+      double prevAmount = 0.0;
+      if (holdingSnap.exists) {
+        final data = holdingSnap.data() as Map<String, dynamic>;
+        prevAmount = (data['amount'] as num?)?.toDouble() ?? 0.0;
+      }
+      final newAmount = prevAmount + assetAmount;
+      transaction.set(holdingRef, {
+        'symbol': assetType,
+        'amount': newAmount,
+        'updatedAt': FieldValue.serverTimestamp(),
+      }, SetOptions(merge: true));
+
+      // Update accountBalance (sum all holdings, or just increment)
+      final userSnap = await transaction.get(userRef);
+      double prevBalance = 0.0;
+      if (userSnap.exists) {
+        final userData = userSnap.data() as Map<String, dynamic>;
+        final rawBalance = userData['accountBalance'];
+        if (rawBalance != null) {
+          prevBalance =
+              double.tryParse(rawBalance.toString().replaceAll(',', '')) ?? 0.0;
+        }
+      }
+      final depositAmount = (deposit['amount'] as num?)?.toDouble() ?? 0.0;
+      final newBalance = prevBalance + depositAmount;
+      transaction.update(userRef, {
+        'accountBalance': newBalance.toStringAsFixed(2),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    });
+
+    // 3. Log the transaction
     await FirebaseFirestore.instance.collection('Transactions').add({
-      'userId': deposit['userId'],
+      'userId': userId,
       'type': 'deposit',
       'label': 'Deposit of \$${deposit['amount']}',
       'date': DateTime.now().toString(),

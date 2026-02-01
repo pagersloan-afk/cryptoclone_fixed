@@ -27,13 +27,18 @@ class PremierHeroSection extends StatelessWidget {
             end: Alignment.bottomCenter,
           ),
         ),
+
+        // 👉 Left padding on desktop, centered on mobile
         padding: EdgeInsets.symmetric(
           horizontal: isMobile ? 16 : 40,
           vertical: isMobile ? 24 : 60,
         ),
-        alignment: Alignment.center,
+
+        // 👉 Align card to the LEFT on desktop
+        alignment: isMobile ? Alignment.center : Alignment.centerLeft,
+
         child: Container(
-          padding: EdgeInsets.all(isMobile ? 20 : 36),
+          padding: EdgeInsets.all(isMobile ? 20 : 32),
           decoration: BoxDecoration(
             color: Colors.white.withOpacity(0.92),
             borderRadius: BorderRadius.circular(14),
@@ -46,8 +51,12 @@ class PremierHeroSection extends StatelessWidget {
               ),
             ],
           ),
-          constraints: BoxConstraints(maxWidth: isMobile ? 360 : 540),
+
+          // 👉 Prevent card from stretching too wide
+          constraints: BoxConstraints(maxWidth: isMobile ? 360 : 440),
+
           child: Column(
+            mainAxisSize: MainAxisSize.min, // ⭐ Removes bottom empty space
             crossAxisAlignment: isMobile
                 ? CrossAxisAlignment.center
                 : CrossAxisAlignment.start,
@@ -63,6 +72,7 @@ class PremierHeroSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 12),
+
               Text(
                 "Exclusive benefits, personalized guidance, and premium financial solutions designed for your success.",
                 textAlign: isMobile ? TextAlign.center : TextAlign.start,
@@ -74,12 +84,13 @@ class PremierHeroSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 20),
+
               SizedBox(
                 width: isMobile ? double.infinity : null,
                 child: ElevatedButton(
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6A1B9A),
+                    backgroundColor: const Color(0xFFC4001D),
                     foregroundColor: Colors.white,
                     padding: EdgeInsets.symmetric(
                       vertical: isMobile ? 12 : 14,

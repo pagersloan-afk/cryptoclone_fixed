@@ -39,8 +39,13 @@ dependencies:
   equatable: ^2.0.7
   lib: ^0.2.1
   webview_flutter: ^4.0.0
+  webview_flutter_web: ^0.2.2+4
   web: ^1.1.1
   url_strategy: ^0.2.0
+  flutter_widget_from_html: ^0.14.6
+  supabase_flutter: ^2.0.0
+
+  
 
 dev_dependencies:
   flutter_test:
@@ -175,6 +180,67 @@ flutter:
     - assets/images/deals/DOW-1-17-25-alt.jpg
     - assets/images/deals/DOW-1-10-25-cover.jpg
     - assets/images/favicon.png
+    - assets/images/investing-hero.jpg
+    - assets/images/portfolio-management.jpg
+    - assets/images/automation.jpg
+    - assets/images/transparent-fees.jpg
+    - assets/images/mutual-funds.jpg
+    - assets/images/fixed-income.jpg
+    - assets/images/wealth-management.jpg
+    - assets/images/market-outlook.jpg
+    - assets/images/portfolio-strategy.jpg
+    - assets/images/wealth-planning.jpg
+    - assets/images/scam-awareness.png
+    - assets/images/investing-basics.jpg
+    - assets/images/business-hero.jpg
+    - assets/images/cash-flow.jpg
+    - assets/images/business-growth.jpg
+    - assets/images/market-trends.jpg
+    - assets/images/business-checking.jpg
+    - assets/images/business-credit.jpg
+    - assets/images/merchant-services.jpg
+    - assets/images/fraud-protection.jpg
+    - assets/images/business-tools.jpg
+    - assets/images/corporate-hero.jpg
+    - assets/images/corporate-risk.jpg
+    - assets/images/global-markets.jpg
+    - assets/images/corporate-strategy.jpg
+    - assets/images/treasury-management.jpg
+    - assets/images/corporate-credit.jpg
+    - assets/images/global-banking.jpg
+    - assets/images/corporate-guides.jpg
+    - assets/images/checking-hero.jpg
+    - assets/images/budgeting.jpg
+    - assets/images/mobile-banking.jpg
+    - assets/images/security-checking.jpg
+    - assets/images/everyday-checking.jpg
+    - assets/images/premium-checking.jpg
+    - assets/images/student-checking.jpg
+    - assets/images/fraud-checking.jpg
+    - assets/images/financial-tools.jpg
+    - assets/images/savings-insight.jpg
+    - assets/images/emergency-fund.jpg
+    - assets/images/cd-strategy.jpg
+    - assets/images/emergency-fund.jpg
+    - assets/images/high-yield.jpg
+    - assets/images/cd-ladder.jpg
+    - assets/images/fixed-cd.jpg
+    - assets/images/fraud-savings.jpg
+    - assets/images/tools-savings.jpg
+    - assets/images/business-hero.jpg
+    - assets/images/premier-feature.jpg
+    - assets/images/premier-rates.jpg
+    - assets/images/premier-banker.jpg
+    - assets/images/market-insights.jpg
+    - assets/images/lifestyle-premier.jpg
+    - assets/images/wealth-planning.jpg
+    - assets/images/savings-hero.jpg
+    - assets/images/premier-hero.jpg
+    - assets/images/premier-relationship.jpg
+    - assets/images/static_map.jpg
+    - assets/images/press_default.png
+    
+
     
 
 

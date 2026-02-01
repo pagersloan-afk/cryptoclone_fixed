@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:ecommerce_app/models/trade_data.dart';
 
 /// Maps common coin names to Binance trading symbols
@@ -23,9 +24,15 @@ class BinanceService {
     int limit,
   ) async {
     final symbol = getBinanceSymbol(coinName);
-    final url = Uri.parse(
-      'https://api.binance.com/api/v3/klines?symbol=$symbol&interval=$interval&limit=$limit',
-    );
+    String baseUrl =
+        'https://api.binance.com/api/v3/klines?symbol=$symbol&interval=$interval&limit=$limit';
+    Uri url;
+    if (kIsWeb) {
+      // Use a public CORS proxy for web only
+      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+    } else {
+      url = Uri.parse(baseUrl);
+    }
 
     final response = await http.get(url);
 
@@ -48,9 +55,14 @@ class BinanceService {
 
   Future<double?> fetchDynamicChange(String coinName) async {
     final symbol = getBinanceSymbol(coinName);
-    final url = Uri.parse(
-      'https://api.binance.com/api/v3/ticker/24hr?symbol=$symbol',
-    );
+    String baseUrl =
+        'https://api.binance.com/api/v3/ticker/24hr?symbol=$symbol';
+    Uri url;
+    if (kIsWeb) {
+      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+    } else {
+      url = Uri.parse(baseUrl);
+    }
 
     try {
       final response = await http.get(url);

@@ -67,7 +67,7 @@ class InvestingHeroSection extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6A1B9A),
+                    backgroundColor: const Color(0xFFC20000),
                     foregroundColor: Colors.white,
                     padding: EdgeInsets.symmetric(vertical: isMobile ? 10 : 12),
                   ),

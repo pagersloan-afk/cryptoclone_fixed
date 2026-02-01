@@ -1,12 +1,18 @@
 import 'dart:convert';
 import 'package:ecommerce_app/models/trade_data.dart';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class CoinGeckoService {
   Future<List<TradeData>> fetchOHLC(String coinId, int days) async {
-    final url = Uri.parse(
-      'https://api.coingecko.com/api/v3/coins/$coinId/ohlc?vs_currency=usd&days=$days',
-    );
+    String baseUrl =
+        'https://api.coingecko.com/api/v3/coins/$coinId/ohlc?vs_currency=usd&days=$days';
+    Uri url;
+    if (kIsWeb) {
+      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+    } else {
+      url = Uri.parse(baseUrl);
+    }
 
     final response = await http.get(url);
 

@@ -1,11 +1,18 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 class BinancePortfolioService {
   /// Fetches current USDT prices for a list of coin symbols
   Future<Map<String, double>> fetchCurrentPrices(List<String> symbols) async {
     final Map<String, double> prices = {};
-    final url = Uri.parse('https://api.binance.com/api/v3/ticker/price');
+    String baseUrl = 'https://api.binance.com/api/v3/ticker/price';
+    Uri url;
+    if (kIsWeb) {
+      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+    } else {
+      url = Uri.parse(baseUrl);
+    }
     print('🔍 Fetching prices from: $url');
 
     int retries = 0;
@@ -55,9 +62,14 @@ class BinancePortfolioService {
 
   /// Fetches 24h price change percentage for BTC/USDT as a market proxy
   Future<double?> fetch24hChange() async {
-    final url = Uri.parse(
-      'https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT',
-    );
+    String baseUrl =
+        'https://api.binance.com/api/v3/ticker/24hr?symbol=BTCUSDT';
+    Uri url;
+    if (kIsWeb) {
+      url = Uri.parse('https://corsproxy.io/?$baseUrl');
+    } else {
+      url = Uri.parse(baseUrl);
+    }
     print('🔍 Fetching 24h change from: $url');
 
     int retries = 0;

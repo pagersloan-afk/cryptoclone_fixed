@@ -44,6 +44,18 @@ class LoginPromoSection extends StatelessWidget {
     );
   }
 
+  String _getGreeting() {
+    final hour = DateTime.now().hour;
+
+    if (hour < 12) {
+      return "Good morning";
+    } else if (hour < 17) {
+      return "Good afternoon";
+    } else {
+      return "Good evening";
+    }
+  }
+
   // 👉 Left: Login Panel
   Widget _loginPanel(BuildContext context, bool isMobile) {
     return Container(
@@ -63,7 +75,7 @@ class LoginPromoSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            "Good afternoon",
+            _getGreeting(),
             style: TextStyle(
               fontFamily: 'Inter',
               fontWeight: FontWeight.bold,
@@ -71,6 +83,7 @@ class LoginPromoSection extends StatelessWidget {
               color: Colors.black,
             ),
           ),
+
           const SizedBox(height: 16),
           const TextField(
             decoration: InputDecoration(

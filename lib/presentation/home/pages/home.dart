@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 import 'package:ecommerce_app/models/portfolio_item.dart';
 import 'package:ecommerce_app/models/trade_data.dart';
 import 'package:ecommerce_app/models/withdraw_modal.dart';
@@ -10,9 +11,9 @@ import 'package:ecommerce_app/screen/market_data_screen.dart';
 import 'package:ecommerce_app/screen/portfolio_screen.dart';
 import 'package:ecommerce_app/screen/prices_screen.dart';
 import 'package:ecommerce_app/services/binance_portfolio_service.dart';
-import 'package:ecommerce_app/services/binance_service.dart';
+import 'package:ecommerce_app/services/coingecko_service.dart';
+import 'package:ecommerce_app/services/shared_coingecko_service.dart';
 import 'package:ecommerce_app/widgets/activity_widget.dart';
-import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
 import 'package:ecommerce_app/presentation/auth/pages/settings_modal.dart';
@@ -37,10 +38,28 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
+  // Global keys to access refresh methods in child widgets
+  final GlobalKey<MarketTrendsState> _marketTrendsKey =
+      GlobalKey<MarketTrendsState>();
+  final GlobalKey<WatchlistState> _watchlistKey = GlobalKey<WatchlistState>();
+  final GlobalKey<NewsWidgetState> _newsWidgetKey =
+      GlobalKey<NewsWidgetState>();
+
+  void _refreshAllWidgets() {
+    _marketTrendsKey.currentState?.refreshCoins();
+    _watchlistKey.currentState?.loadWatchlist();
+    _newsWidgetKey.currentState?.refreshNews();
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('Refreshing Market Movers, Watchlist, and News...'),
+      ),
+    );
+  }
+
   PortfolioItem? selectedAsset;
   List<PortfolioItem> portfolioItems = [];
   bool isLoading = false;
-  final BinanceService _chartService = BinanceService();
+  // final BinanceService _chartService = BinanceService(); // No longer used
   final BinancePortfolioService _binance = BinancePortfolioService();
   final PortfolioRepository _repository = PortfolioRepository();
 
@@ -63,6 +82,9 @@ class _HomePageState extends State<HomePage> {
   List<TradeData> btcData = [];
 
   double _changePercent = 0.0;
+  DateTime? _lastChartFetch;
+  List<TradeData>? _cachedChartData;
+  String? _cachedChartCoin;
 
   @override
   void initState() {
@@ -122,11 +144,21 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _loadChangePercent() async {
-    final change = await _binance.fetch24hChange();
-    if (!mounted) return; // ✅ Prevent crash if widget is disposed
-    setState(() {
-      _changePercent = change ?? 0.0;
-    });
+    try {
+      final cgId = _getCoinGeckoId(selectedCoin);
+      final change = await SharedCoinGeckoService().get24hChange(cgId);
+      if (!mounted) return;
+      setState(() {
+        _changePercent = change;
+      });
+      debugPrint('Final 24h change used: $_changePercent');
+    } catch (e) {
+      debugPrint('SharedCoinGeckoService 24h change error: $e');
+      if (!mounted) return;
+      setState(() {
+        _changePercent = 0.0;
+      });
+    }
   }
 
   Future<List<PortfolioItem>> _loadPortfolio() async {
@@ -179,12 +211,27 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _loadChartData() async {
+    // Use a 60s cache to avoid CoinGecko rate limit
+    if (_lastChartFetch != null &&
+        _cachedChartData != null &&
+        _cachedChartCoin == selectedCoin &&
+        DateTime.now().difference(_lastChartFetch!) <
+            const Duration(seconds: 60)) {
+      if (!mounted) return;
+      setState(() {
+        chartData = _cachedChartData!;
+      });
+      return;
+    }
     try {
-      final interval = getInterval(selectedDays);
-      final data = await _chartService.fetchOHLCV(selectedCoin, interval, 100);
-
-      debugPrint('Fetched ${data.length} candles for $selectedCoin');
-
+      final cgId = _getCoinGeckoId(selectedCoin);
+      List<TradeData> data = await CoinGeckoService().fetchOHLC(
+        cgId,
+        selectedDays,
+      );
+      debugPrint(
+        'Fetched ${data.length} candles for $selectedCoin from CoinGecko',
+      );
       if (data.isNotEmpty) {
         debugPrint(
           'First candle: open=${data.first.open}, close=${data.first.close}',
@@ -192,19 +239,13 @@ class _HomePageState extends State<HomePage> {
         debugPrint(
           'Last candle: open=${data.last.open}, close=${data.last.close}',
         );
-
-        final changePercent = await _chartService.fetchDynamicChange(
-          selectedCoin,
-        );
-        debugPrint(
-          'Dynamic 24h change for $selectedCoin: ${changePercent?.toStringAsFixed(2)}%',
-        );
-
         if (!mounted) return;
         setState(() {
           chartData = data;
-          _changePercent = changePercent ?? 0.0;
         });
+        _lastChartFetch = DateTime.now();
+        _cachedChartData = data;
+        _cachedChartCoin = selectedCoin;
       } else {
         debugPrint('No OHLCV data returned for $selectedCoin');
         if (!mounted) return;
@@ -214,6 +255,19 @@ class _HomePageState extends State<HomePage> {
       debugPrint('Chart load error for $selectedCoin: $e');
       if (!mounted) return;
       setState(() => chartData = []);
+    }
+  }
+
+  String _getCoinGeckoId(String coin) {
+    switch (coin.toLowerCase()) {
+      case 'bitcoin':
+        return 'bitcoin';
+      case 'ethereum':
+        return 'ethereum';
+      case 'binancecoin':
+        return 'binancecoin';
+      default:
+        return 'bitcoin';
     }
   }
 
@@ -349,6 +403,11 @@ class _HomePageState extends State<HomePage> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.refresh, color: AppColors.text),
+            tooltip: 'Refresh',
+            onPressed: _refreshAllWidgets,
+          ),
+          IconButton(
             icon: const Icon(
               Icons.account_balance_wallet,
               color: AppColors.text,
@@ -411,24 +470,24 @@ class _HomePageState extends State<HomePage> {
                       onDeposit: _openDepositSheet,
                       onWithdraw: _openWithdrawSheet,
                       onSend: _openSendSheet,
+                      changePercent: _changePercent,
                     ),
                   ),
 
                 const SizedBox(height: 24),
 
-                if (chartData.isNotEmpty)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 8),
-                    child: Text(
-                      '24h Change: ${_changePercent.toStringAsFixed(2)}%',
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 14,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      textAlign: TextAlign.center,
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Text(
+                    '24h Change: ${_changePercent.toStringAsFixed(2)}%',
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
                     ),
+                    textAlign: TextAlign.center,
                   ),
+                ),
 
                 if (chartData.isEmpty)
                   const Padding(
@@ -503,11 +562,12 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const RepaintBoundary(child: LimitedDepositHistoryPreview()),
                 const SizedBox(height: 24),
-                const RepaintBoundary(child: MarketTrends()),
+                RepaintBoundary(child: MarketTrends(key: _marketTrendsKey)),
                 const SizedBox(height: 24),
-                const RepaintBoundary(child: Watchlist()),
                 const SizedBox(height: 24),
-                const RepaintBoundary(child: NewsWidget()),
+                RepaintBoundary(child: Watchlist(key: _watchlistKey)),
+                const SizedBox(height: 24),
+                RepaintBoundary(child: NewsWidget(key: _newsWidgetKey)),
               ],
             ),
           ),

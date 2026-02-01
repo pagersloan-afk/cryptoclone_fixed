@@ -41,7 +41,7 @@ class CorporateBankingCTASection extends StatelessWidget {
                 Navigator.pushNamed(context, '/contact');
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6A1B9A),
+                backgroundColor: const Color(0xFFC20000),
                 foregroundColor: Colors.white,
                 padding: EdgeInsets.symmetric(
                   horizontal: isMobile ? 20 : 32,

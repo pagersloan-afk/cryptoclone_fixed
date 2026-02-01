@@ -9,7 +9,7 @@ class InvestingResourcesSection extends StatelessWidget {
 
     final resources = [
       {
-        "img": "assets/images/scam-awareness.jpg",
+        "img": "assets/images/scam-awareness.png",
         "title": "Investment scams are rising",
         "desc":
             "Learn how to identify fraudulent investment schemes and protect your portfolio.",
@@ -27,10 +27,22 @@ class InvestingResourcesSection extends StatelessWidget {
     return Container(
       color: const Color(0xFFF4FDF8),
       padding: EdgeInsets.all(isMobile ? 16 : 40),
-      child: Column(
-        children: resources.map((item) {
+      child: GridView.builder(
+        shrinkWrap: true,
+        physics: const NeverScrollableScrollPhysics(),
+        itemCount: resources.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: isMobile ? 1 : 2, // 2 columns on desktop
+          crossAxisSpacing: 20,
+          mainAxisSpacing: 20,
+
+          // 🔥 Controls card height — lower = shorter cards
+          childAspectRatio: isMobile ? 0.95 : 1.15,
+        ),
+        itemBuilder: (context, index) {
+          final item = resources[index];
+
           return Container(
-            margin: EdgeInsets.only(bottom: isMobile ? 20 : 0),
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Colors.white,
@@ -46,10 +58,21 @@ class InvestingResourcesSection extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Image.asset(item["img"]!, fit: BoxFit.cover),
+                // 🔥 Equal image height using AspectRatio
+                AspectRatio(
+                  aspectRatio: 16 / 9,
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: Image.asset(
+                      item["img"] as String,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 12),
+
                 Text(
-                  item["title"]!,
+                  item["title"] as String,
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: isMobile ? 14 : 16,
@@ -58,34 +81,40 @@ class InvestingResourcesSection extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 8),
+
                 Text(
-                  item["desc"]!,
+                  item["desc"] as String,
                   style: TextStyle(
                     fontFamily: 'Inter',
                     fontSize: isMobile ? 12 : 13,
                     color: Colors.black87,
+                    height: 1.35,
                   ),
                 ),
-                const SizedBox(height: 12),
-                ElevatedButton(
-                  onPressed: () {},
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF00704A),
-                    foregroundColor: Colors.white,
-                    minimumSize: Size(double.infinity, isMobile ? 36 : 40),
-                  ),
-                  child: Text(
-                    item["button"]!,
-                    style: TextStyle(
-                      fontSize: isMobile ? 13 : 14,
-                      fontWeight: FontWeight.bold,
+                const SizedBox(height: 14),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton(
+                    onPressed: () {},
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF00704A),
+                      foregroundColor: Colors.white,
+                      minimumSize: Size(double.infinity, isMobile ? 36 : 40),
+                    ),
+                    child: Text(
+                      item["button"] as String,
+                      style: TextStyle(
+                        fontSize: isMobile ? 13 : 14,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
           );
-        }).toList(),
+        },
       ),
     );
   }

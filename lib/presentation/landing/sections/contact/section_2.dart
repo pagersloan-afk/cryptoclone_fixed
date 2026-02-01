@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 
 /// Contact Location Section
@@ -19,10 +18,11 @@ class ContactLocationSection extends StatelessWidget {
             direction: isMobile ? Axis.vertical : Axis.horizontal,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // ⭐ Static Map Image
               Expanded(
                 flex: 1,
                 child: Container(
-                  height: isMobile ? 200 : 300, // ✅ smaller height on mobile
+                  height: isMobile ? 200 : 300,
                   margin: EdgeInsets.only(
                     bottom: isMobile ? 20 : 0,
                     right: isMobile ? 0 : 32,
@@ -30,17 +30,15 @@ class ContactLocationSection extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(8),
                     color: Colors.white,
+                    image: const DecorationImage(
+                      image: AssetImage("assets/images/static_map.jpg"),
+                      fit: BoxFit.cover,
+                    ),
                   ),
-                  child: kIsWeb
-                      ? const HtmlElementView(viewType: 'map-iframe')
-                      : const Center(
-                          child: Text(
-                            "Map preview available only on web build",
-                            style: TextStyle(color: Colors.black54),
-                          ),
-                        ),
                 ),
               ),
+
+              // ⭐ Contact Info
               Expanded(
                 flex: 1,
                 child: Container(
@@ -56,9 +54,7 @@ class ContactLocationSection extends StatelessWidget {
                         "Investors Group of East Gate LLC",
                         style: TextStyle(
                           fontFamily: 'Inter',
-                          fontSize: isMobile
-                              ? 16
-                              : 18, // ✅ responsive font size
+                          fontSize: isMobile ? 16 : 18,
                           fontWeight: FontWeight.bold,
                           color: const Color(0xFF00704A),
                         ),

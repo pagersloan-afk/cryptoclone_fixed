@@ -27,11 +27,16 @@ class SavingsHeroSection extends StatelessWidget {
             end: Alignment.bottomCenter,
           ),
         ),
+
+        // 👉 Adjust padding so the card sits nicely on the right
         padding: EdgeInsets.symmetric(
           horizontal: isMobile ? 16 : 40,
           vertical: isMobile ? 24 : 60,
         ),
-        alignment: Alignment.center,
+
+        // 👉 Center on mobile, right-align on desktop
+        alignment: isMobile ? Alignment.center : Alignment.centerLeft,
+
         child: Container(
           padding: EdgeInsets.all(isMobile ? 20 : 36),
           decoration: BoxDecoration(
@@ -46,8 +51,12 @@ class SavingsHeroSection extends StatelessWidget {
               ),
             ],
           ),
-          constraints: BoxConstraints(maxWidth: isMobile ? 360 : 540),
+
+          // 👉 Prevent the card from stretching too wide
+          constraints: BoxConstraints(maxWidth: isMobile ? 360 : 440),
+
           child: Column(
+            mainAxisSize: MainAxisSize.min, // ⭐ Removes bottom empty space
             crossAxisAlignment: isMobile
                 ? CrossAxisAlignment.center
                 : CrossAxisAlignment.start,
@@ -80,7 +89,7 @@ class SavingsHeroSection extends StatelessWidget {
                 child: ElevatedButton(
                   onPressed: () {},
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6A1B9A),
+                    backgroundColor: const Color(0xFFC4001D),
                     foregroundColor: Colors.white,
                     padding: EdgeInsets.symmetric(
                       vertical: isMobile ? 12 : 14,

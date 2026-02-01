@@ -17,6 +17,7 @@ import 'package:ecommerce_app/presentation/landing/screen/mutual_fund_applicatio
 import 'package:ecommerce_app/presentation/landing/screen/new_construction.dart';
 import 'package:ecommerce_app/presentation/landing/screen/personal_loans.dart';
 import 'package:ecommerce_app/presentation/landing/screen/premier.dart';
+import 'package:ecommerce_app/presentation/landing/screen/press.dart';
 import 'package:ecommerce_app/presentation/landing/screen/recent_deals.dart';
 import 'package:ecommerce_app/presentation/landing/screen/savings.dart';
 import 'package:flutter/material.dart';
@@ -24,6 +25,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'presentation/splash/bloc/splash_cubit.dart';
 import 'presentation/splash/pages/splash.dart';
 import 'presentation/auth/pages/signin.dart';
@@ -38,6 +40,9 @@ import 'package:url_strategy/url_strategy.dart';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  // Initialize Supabase
+  // Supabase initializes inside SplashCubit
+
   // Clean URLs on web
   if (kIsWeb) {
     setPathUrlStrategy();
@@ -49,9 +54,7 @@ Future<void> main() async {
     await Stripe.instance.applySettings();
   }
 
-  // 🚀 Do NOT block here with Firebase or service locator
-  // They will be initialized inside SplashCubit.appStarted()
-
+  // Firebase + service locator will initialize inside SplashCubit.appStarted()
   runApp(const MyApp());
 }
 
@@ -124,6 +127,7 @@ class MyApp extends StatelessWidget {
           '/checking': (_) => const CheckingPage(),
           '/savings': (_) => const SavingsPage(),
           '/premier': (_) => const PremierPage(),
+          '/press': (_) => PressPage(),
         },
       ),
     );

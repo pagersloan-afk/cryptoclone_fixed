@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/presentation/landing/sections/about/section_2.dart';
+import 'package:ecommerce_app/presentation/landing/sections/investing/investing_features.dart';
 import 'package:ecommerce_app/presentation/landing/sections/investing/investing_insights_section.dart';
 import 'package:ecommerce_app/presentation/landing/sections/investing/investing_resources_section.dart';
 import 'package:flutter/material.dart';
@@ -30,6 +31,10 @@ class InvestingWealthPage extends StatelessWidget {
 
             // 🟦 Products (3‑card grid)
             InvestingProductsSection(),
+            SizedBox(height: 40),
+
+            // ⭐ NEW — Features Section
+            InvestingFeaturesSection(),
             SizedBox(height: 40),
 
             // 🟩 Insights (3‑card grid)
