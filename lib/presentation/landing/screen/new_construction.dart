@@ -1,6 +1,10 @@
-import 'package:ecommerce_app/presentation/landing/sections/about/section_2.dart';
+import 'package:ecommerce_app/common/app_scaffold.dart';
+import 'package:ecommerce_app/presentation/landing/sections/about/section_2.dart'
+    as about;
+
 import 'package:ecommerce_app/presentation/landing/sections/index/header_section.dart';
 import 'package:ecommerce_app/presentation/landing/sections/index/main_sub_navigation.dart';
+
 import 'package:ecommerce_app/presentation/landing/sections/new_construction_loans/section_four.dart';
 import 'package:ecommerce_app/presentation/landing/sections/new_construction_loans/section_one.dart';
 import 'package:ecommerce_app/presentation/landing/sections/new_construction_loans/section_three.dart';
@@ -12,34 +16,52 @@ class NewConstructionPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          children: const [
-            // 🔵 Hero Banner
-            HeaderSection(),
-            MainSubNavigation(),
-            NewConstructionImageCard(),
-            SizedBox(height: 40),
-            NewConstructionTextSection(),
-            SizedBox(height: 40),
-            ConstructionStrategySection(),
-            SizedBox(height: 40),
-            ConstructionPromoSection(),
-            SizedBox(height: 40),
-            NewConstructionTermsSection(),
-            SizedBox(height: 40),
-            NewConstructionProcessSection(),
-            SizedBox(height: 40),
-            NewConstructionBorrowerRequirementsSection(),
-            SizedBox(height: 40),
-            NewConstructionFaqSection(),
-            SizedBox(height: 40),
-            PremiumFooter(),
-          ],
-        ),
+    final isMobile = MediaQuery.of(context).size.width < 600;
+
+    final content = SingleChildScrollView(
+      child: Column(
+        children: [
+          const HeaderSection(),
+
+          // ⭐ Desktop only — hide on mobile
+          if (!isMobile) const MainSubNavigation(),
+
+          const NewConstructionImageCard(),
+          const SizedBox(height: 40),
+
+          const NewConstructionTextSection(),
+          const SizedBox(height: 40),
+
+          const ConstructionStrategySection(),
+          const SizedBox(height: 40),
+
+          const ConstructionPromoSection(),
+          const SizedBox(height: 40),
+
+          const NewConstructionTermsSection(),
+          const SizedBox(height: 40),
+
+          const NewConstructionProcessSection(),
+          const SizedBox(height: 40),
+
+          const NewConstructionBorrowerRequirementsSection(),
+          const SizedBox(height: 40),
+
+          const NewConstructionFaqSection(),
+          const SizedBox(height: 40),
+
+          // ⭐ Use prefixed footer to avoid name collision
+          const about.PremiumFooter(),
+        ],
       ),
     );
+
+    // ⭐ MOBILE → AppScaffold WITHOUT AppBar (drawer only)
+    if (isMobile) {
+      return AppScaffold(body: content);
+    }
+
+    // ⭐ DESKTOP → original layout
+    return Scaffold(backgroundColor: Colors.white, body: content);
   }
 }

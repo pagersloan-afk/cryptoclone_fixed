@@ -1,5 +1,10 @@
+import 'package:ecommerce_app/common/app_scaffold.dart';
+import 'package:ecommerce_app/presentation/landing/sections/about/section_2.dart'
+    as about;
+
 import 'package:ecommerce_app/presentation/landing/sections/index/header_section.dart';
 import 'package:ecommerce_app/presentation/landing/sections/index/main_sub_navigation.dart';
+
 import 'package:ecommerce_app/presentation/landing/sections/mutual_fund/endorsements_and_apply_section.dart';
 import 'package:ecommerce_app/presentation/landing/sections/mutual_fund/fund_highlights_comparison_performance.dart';
 import 'package:ecommerce_app/presentation/landing/sections/mutual_fund/mutual_fund_disclosure_section.dart';
@@ -13,34 +18,55 @@ class MutualFundsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          children: const [
-            // 🔵 Hero Banner
-            HeaderSection(),
-            MainSubNavigation(),
-            MutualFundsHeroBanner(),
-            SizedBox(height: 40),
-            MarketCanvasSection(),
-            SizedBox(height: 40),
-            FundHighlightsSection(),
-            SizedBox(height: 40),
-            FundComparisonSection(),
-            SizedBox(height: 40),
-            PerformanceSection(),
-            SizedBox(height: 40),
-            TestimonialsSection(),
-            SizedBox(height: 40),
-            EndorsementsSection(),
-            SizedBox(height: 40),
-            ApplySection(),
-            SizedBox(height: 40),
-            MutualFundDisclosureSection(),
-          ],
-        ),
+    final isMobile = MediaQuery.of(context).size.width < 600;
+
+    final content = SingleChildScrollView(
+      child: Column(
+        children: [
+          const HeaderSection(),
+
+          // ⭐ Desktop only — hide on mobile
+          if (!isMobile) const MainSubNavigation(),
+
+          const MutualFundsHeroBanner(),
+          const SizedBox(height: 40),
+
+          const MarketCanvasSection(),
+          const SizedBox(height: 40),
+
+          const FundHighlightsSection(),
+          const SizedBox(height: 40),
+
+          const FundComparisonSection(),
+          const SizedBox(height: 40),
+
+          const PerformanceSection(),
+          const SizedBox(height: 40),
+
+          const TestimonialsSection(),
+          const SizedBox(height: 40),
+
+          const EndorsementsSection(),
+          const SizedBox(height: 40),
+
+          const ApplySection(),
+          const SizedBox(height: 40),
+
+          const MutualFundDisclosureSection(),
+          const SizedBox(height: 40),
+
+          // ⭐ Use prefixed footer to avoid name collision
+          const about.PremiumFooter(),
+        ],
       ),
     );
+
+    // ⭐ MOBILE → AppScaffold WITHOUT AppBar (drawer only)
+    if (isMobile) {
+      return AppScaffold(body: content);
+    }
+
+    // ⭐ DESKTOP → original layout
+    return Scaffold(backgroundColor: Colors.white, body: content);
   }
 }

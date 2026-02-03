@@ -6,6 +6,7 @@ import 'package:ecommerce_app/presentation/landing/screen/commercial.dart';
 import 'package:ecommerce_app/presentation/landing/screen/contact.dart';
 import 'package:ecommerce_app/presentation/landing/screen/corporate_banking.dart';
 import 'package:ecommerce_app/presentation/landing/screen/dscr_rental.dart';
+import 'package:ecommerce_app/presentation/landing/screen/entertainment_film.dart';
 import 'package:ecommerce_app/presentation/landing/screen/fix_and_flip.dart';
 import 'package:ecommerce_app/presentation/landing/screen/home_loans.dart';
 import 'package:ecommerce_app/presentation/landing/screen/index.dart';
@@ -127,6 +128,7 @@ class MyApp extends StatelessWidget {
           '/savings': (_) => const SavingsPage(),
           '/premier': (_) => const PremierPage(),
           '/press': (_) => PressPage(),
+          '/entertainment': (_) => const EntertainmentFilmPage(),
         },
       ),
     );

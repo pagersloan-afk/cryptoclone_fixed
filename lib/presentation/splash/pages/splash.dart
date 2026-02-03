@@ -50,7 +50,8 @@ class _SplashScreenState extends State<SplashScreen> {
               const SizedBox(height: 10),
 
               const Text(
-                '...',
+                'We Fund Deals. We Create Wealth. We Move Markets.',
+                textAlign: TextAlign.center, // ⭐ Centers the entire tagline
                 style: TextStyle(
                   color: Color(0xFF00FFB0),
                   fontSize: 23,

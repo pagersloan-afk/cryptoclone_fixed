@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/common/app_scaffold.dart';
 import 'package:ecommerce_app/presentation/landing/sections/auto_loans/section_1.dart';
 import 'package:ecommerce_app/presentation/landing/sections/auto_loans/section_2.dart';
 import 'package:ecommerce_app/presentation/landing/sections/index/footer.dart';
@@ -10,28 +11,37 @@ class AutoLoansPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          children: const [
-            HeaderSection(),
-            MainSubNavigation(),
-            AutoLoansHeroBanner(),
-            SizedBox(height: 40),
-            QuickStartCTA(),
-            SizedBox(height: 40),
-            AutoLoanPromoCards(),
-            SizedBox(height: 40),
-            AutoLoanToolsSection(),
-            SizedBox(height: 40),
-            AutoLoansFAQSection(),
-            SizedBox(height: 30),
-            PremiumFooter(),
-            // Add promo, product grid, footer here
-          ],
-        ),
+    final isMobile = MediaQuery.of(context).size.width < 600;
+
+    final content = SingleChildScrollView(
+      child: Column(
+        children: [
+          const HeaderSection(),
+
+          // ⭐ Desktop only (hide on mobile)
+          if (!isMobile) const MainSubNavigation(),
+
+          const AutoLoansHeroBanner(),
+          const SizedBox(height: 40),
+          const QuickStartCTA(),
+          const SizedBox(height: 40),
+          const AutoLoanPromoCards(),
+          const SizedBox(height: 40),
+          const AutoLoanToolsSection(),
+          const SizedBox(height: 40),
+          const AutoLoansFAQSection(),
+          const SizedBox(height: 30),
+          const PremiumFooter(),
+        ],
       ),
     );
+
+    // ⭐ MOBILE → AppScaffold WITHOUT AppBar (drawer only)
+    if (isMobile) {
+      return AppScaffold(body: content);
+    }
+
+    // ⭐ DESKTOP → original layout
+    return Scaffold(backgroundColor: Colors.white, body: content);
   }
 }

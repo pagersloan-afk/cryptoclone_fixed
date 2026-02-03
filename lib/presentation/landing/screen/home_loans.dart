@@ -1,38 +1,51 @@
+import 'package:ecommerce_app/common/app_scaffold.dart';
+import 'package:ecommerce_app/presentation/landing/sections/about/section_2.dart'
+    as about;
 import 'package:ecommerce_app/presentation/landing/sections/home_loans/section_one.dart';
 import 'package:ecommerce_app/presentation/landing/sections/home_loans/section_three.dart';
 import 'package:ecommerce_app/presentation/landing/sections/home_loans/section_two.dart';
-import 'package:ecommerce_app/presentation/landing/sections/index/footer.dart';
+import 'package:ecommerce_app/presentation/landing/sections/index/header_section.dart';
 import 'package:ecommerce_app/presentation/landing/sections/index/main_sub_navigation.dart';
 import 'package:flutter/material.dart';
-import '../sections/index/header_section.dart';
 
 class HomeLoansPage extends StatelessWidget {
   const HomeLoansPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          children: const [
-            HeaderSection(),
-            MainSubNavigation(),
-            HomeLoansHeroBanner(),
-            SizedBox(height: 40),
-            QuickStartCtaSection(),
-            SizedBox(height: 40),
-            HomebuyingPromoSection(),
-            SizedBox(height: 40),
-            MortgageToolsSection(),
-            SizedBox(height: 40),
-            HomeLoansFaqSection(),
-            SizedBox(height: 40),
-            PremiumFooter(),
-            // Add promo, product grid, footer here
-          ],
-        ),
+    final isMobile = MediaQuery.of(context).size.width < 600;
+
+    final content = SingleChildScrollView(
+      child: Column(
+        children: [
+          const HeaderSection(),
+
+          // ⭐ Desktop only — hide on mobile
+          if (!isMobile) const MainSubNavigation(),
+
+          const HomeLoansHeroBanner(),
+          const SizedBox(height: 40),
+          const QuickStartCtaSection(),
+          const SizedBox(height: 40),
+          const HomebuyingPromoSection(),
+          const SizedBox(height: 40),
+          const MortgageToolsSection(),
+          const SizedBox(height: 40),
+          const HomeLoansFaqSection(),
+          const SizedBox(height: 40),
+
+          // ⭐ Use prefixed footer to avoid name collision
+          const about.PremiumFooter(),
+        ],
       ),
     );
+
+    // ⭐ MOBILE → AppScaffold WITHOUT AppBar (drawer only)
+    if (isMobile) {
+      return AppScaffold(body: content);
+    }
+
+    // ⭐ DESKTOP → original layout
+    return Scaffold(backgroundColor: Colors.white, body: content);
   }
 }

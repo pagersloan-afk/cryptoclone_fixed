@@ -218,6 +218,14 @@ class SubNavigation extends StatelessWidget {
             ),
             _subLink(
               context,
+              '/entertainment',
+              'Entertainment & Film Financing',
+              currentRoute,
+              isMobile,
+            ),
+
+            _subLink(
+              context,
               '/home-loans',
               'Home Loans',
               currentRoute,

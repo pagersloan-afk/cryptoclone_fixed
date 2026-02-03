@@ -13,7 +13,6 @@ class PressPage extends StatefulWidget {
 }
 
 class _PressPageState extends State<PressPage> {
-  // ---------------------- FETCH DATA FROM SUPABASE ----------------------
   List<PressItem> pressItems = [];
   bool isLoading = true;
 
@@ -56,12 +55,26 @@ class _PressPageState extends State<PressPage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // 🔙 BACK BUTTON (added)
+              IconButton(
+                icon: const Icon(
+                  Icons.arrow_back,
+                  size: 28,
+                  color: Colors.black,
+                ),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
+
+              // Adjust spacing between back button and title
+              const SizedBox(height: 10),
+
               Text(
                 'Press & Media',
                 style: Theme.of(
                   context,
                 ).textTheme.titleLarge!.copyWith(color: Colors.black),
               ),
+
               const SizedBox(height: 20),
 
               _categoryFilters(),

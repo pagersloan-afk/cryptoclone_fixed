@@ -26,22 +26,40 @@ class HeaderSection extends StatelessWidget {
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    GestureDetector(
-                      onTap: () {
-                        Navigator.pushNamed(context, '/landing');
-                      },
-                      child: const Text(
-                        'INVESTORS GROUP OF EAST GATE',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                          letterSpacing: 0.5,
+                    // ⭐ MOBILE HEADER ROW WITH DRAWER ICON
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton(
+                          icon: const Icon(Icons.menu, color: Colors.white),
+                          onPressed: () {
+                            Scaffold.of(context).openDrawer();
+                          },
                         ),
-                        textAlign: TextAlign.center,
-                      ),
+
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.pushNamed(context, '/landing');
+                          },
+                          child: const Text(
+                            'INVESTORS GROUP OF EAST GATE',
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: Colors.white,
+                              letterSpacing: 0.5,
+                            ),
+                          ),
+                        ),
+
+                        // Balances the left icon visually
+                        const SizedBox(width: 48),
+                      ],
                     ),
+
                     const SizedBox(height: 12),
+
+                    // ⭐ MOBILE NAV ROW
                     Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -57,7 +75,7 @@ class HeaderSection extends StatelessWidget {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
-                            foregroundColor: const Color(0xFFB31B1B),
+                            foregroundColor: Color(0xFFB31B1B),
                             shape: const StadiumBorder(),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 16,
@@ -74,6 +92,7 @@ class HeaderSection extends StatelessWidget {
                     ),
                   ],
                 )
+              // ⭐ DESKTOP HEADER
               : Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -105,7 +124,7 @@ class HeaderSection extends StatelessWidget {
                         ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: Colors.white,
-                            foregroundColor: const Color(0xFFB31B1B),
+                            foregroundColor: Color(0xFFB31B1B),
                             shape: const StadiumBorder(),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 20,

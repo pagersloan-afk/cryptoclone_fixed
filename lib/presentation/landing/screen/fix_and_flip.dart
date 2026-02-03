@@ -1,4 +1,6 @@
-import 'package:ecommerce_app/presentation/landing/sections/about/section_2.dart';
+import 'package:ecommerce_app/common/app_scaffold.dart';
+import 'package:ecommerce_app/presentation/landing/sections/about/section_2.dart'
+    as about;
 import 'package:ecommerce_app/presentation/landing/sections/fix_and_flip/section_five.dart';
 import 'package:ecommerce_app/presentation/landing/sections/fix_and_flip/section_one.dart';
 import 'package:ecommerce_app/presentation/landing/sections/fix_and_flip/section_three.dart';
@@ -12,28 +14,39 @@ class FixAndFlipPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      body: SingleChildScrollView(
-        child: Column(
-          children: const [
-            // 🔵 Hero Banner
-            HeaderSection(),
-            MainSubNavigation(),
-            FixFlipHeroBanner(),
-            SizedBox(height: 40),
-            FlipStepSection(),
-            SizedBox(height: 40),
-            FixFlipPromoSection(),
-            SizedBox(height: 40),
-            ToolsSection(),
-            SizedBox(height: 40),
-            FixFlipFaqSection(),
-            SizedBox(height: 40),
-            PremiumFooter(),
-          ],
-        ),
+    final isMobile = MediaQuery.of(context).size.width < 600;
+
+    final content = SingleChildScrollView(
+      child: Column(
+        children: [
+          const HeaderSection(),
+
+          // ⭐ Desktop only — hide on mobile
+          if (!isMobile) const MainSubNavigation(),
+
+          const FixFlipHeroBanner(),
+          const SizedBox(height: 40),
+          const FlipStepSection(),
+          const SizedBox(height: 40),
+          const FixFlipPromoSection(),
+          const SizedBox(height: 40),
+          const ToolsSection(),
+          const SizedBox(height: 40),
+          const FixFlipFaqSection(),
+          const SizedBox(height: 40),
+
+          // ⭐ Use prefixed footer to avoid name collision
+          const about.PremiumFooter(),
+        ],
       ),
     );
+
+    // ⭐ MOBILE → AppScaffold WITHOUT AppBar (drawer only)
+    if (isMobile) {
+      return AppScaffold(body: content);
+    }
+
+    // ⭐ DESKTOP → original layout
+    return Scaffold(backgroundColor: Colors.white, body: content);
   }
 }
