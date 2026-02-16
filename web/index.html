@@ -21,7 +21,6 @@
   <link rel="manifest" href="manifest.json">
 
   <style>
-    /* Lower Flutter layers */
     flt-glass-pane,
     flt-scene-host,
     flt-scene,
@@ -42,8 +41,13 @@
 
 <body>
 
-  <!-- Flutter App -->
-  <script src="flutter_bootstrap.js" async></script>
+  <script>
+    window.flutterWebRenderer = "canvaskit";
+  </script>
+
+  <script src="flutter.js"></script>
+  <script src="flutter_bootstrap.js"></script>
 
 </body>
+
 </html>
