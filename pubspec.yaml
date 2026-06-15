@@ -1,5 +1,5 @@
 name: ecommerce_app
-description: "A new Flutter project."
+description: "Investors Solution LLC provides real estate and business funding, plus passive‑income investment programs for buyers, investors, and entrepreneurs."
 
 publish_to: 'none'
 
@@ -35,7 +35,6 @@ dependencies:
   flutter_bloc: ^9.1.1
   dartz: ^0.10.1
   get_it: ^9.0.5
-  flutter_native_splash: ^2.4.6
   equatable: ^2.0.7
   lib: ^0.2.1
   webview_flutter: ^4.0.0
@@ -48,6 +47,7 @@ dependencies:
   
 
 dev_dependencies:
+  flutter_native_splash: ^2.4.0
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
@@ -239,6 +239,8 @@ flutter:
     - assets/images/premier-relationship.jpg
     - assets/images/static_map.jpg
     - assets/images/press_default.png
+    - assets/images/logo_city_cover.jpg
+    - assets/images/logo.png
     
 
     
@@ -258,8 +260,15 @@ flutter_launcher_icons:
   android: true
   ios: true
   web: true
-  image_path: "assets/images/app_logo.png"
+  image_path: "assets/images/app_logo.jpg"
   android_adaptive_icon_background: "#2A52BE"
+
+flutter_native_splash:
+  color: "#000000"
+  image: assets/images/logo.png
+  web: true
+  android: true
+  ios: true
 
 color: "#2A52BE"
 android: true

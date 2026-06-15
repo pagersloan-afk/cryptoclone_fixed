@@ -30,7 +30,7 @@ class FixFlipHeroBanner extends StatelessWidget {
               width: isMobile ? double.infinity : 480,
               padding: EdgeInsets.all(isMobile ? 16 : 24),
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.95),
+                color: Colors.white.withValues(alpha: 0.95),
                 borderRadius: BorderRadius.circular(8),
                 boxShadow: const [
                   BoxShadow(

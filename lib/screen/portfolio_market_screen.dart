@@ -143,7 +143,7 @@ class _PortfolioMarketScreenState extends State<PortfolioMarketScreen> {
                         logoUrl,
                         width: 32,
                         height: 32,
-                        errorBuilder: (_, __, ___) =>
+                        errorBuilder: (_, _, _) =>
                             const Icon(Icons.error, size: 32),
                       ),
                       const SizedBox(width: 12),

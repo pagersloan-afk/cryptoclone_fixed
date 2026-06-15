@@ -69,7 +69,7 @@ class PremiumFooter extends StatelessWidget {
               const SizedBox(height: 12),
               _paragraph(
                 context,
-                "Investment and insurance products are offered through IGEG LLC Advisors, a non-bank affiliate of Investors Group of East Gate LLC.",
+                "Investment and insurance products are offered through IGEG LLC Advisors, a non-bank affiliate of Investors Solution LLC.",
                 isMobile,
               ),
 

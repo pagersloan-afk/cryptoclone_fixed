@@ -30,8 +30,8 @@ class CandlestickChart extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: isDark
-            ? Colors.white.withOpacity(0.05)
-            : Colors.black.withOpacity(0.05),
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.black.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -170,8 +170,8 @@ class CandlestickChart extends StatelessWidget {
                             xValueMapper: (d, _) => d.time,
                             yValueMapper: (d, _) => d.volume,
                             pointColorMapper: (d, _) => d.close >= d.open
-                                ? Colors.green.withOpacity(0.6)
-                                : Colors.red.withOpacity(0.6),
+                                ? Colors.green.withValues(alpha: 0.6)
+                                : Colors.red.withValues(alpha: 0.6),
                           ),
                         ],
                       ),

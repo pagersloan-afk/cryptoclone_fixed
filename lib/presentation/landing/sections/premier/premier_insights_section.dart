@@ -85,8 +85,8 @@ class PremierInsightsSection extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           gradient: LinearGradient(
             colors: [
-              Colors.black.withOpacity(0.55),
-              Colors.black.withOpacity(0.15),
+              Colors.black.withValues(alpha: 0.55),
+              Colors.black.withValues(alpha: 0.15),
             ],
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,

@@ -21,7 +21,7 @@ class AutoLoansHeroBanner extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.all(isMobile ? 16 : 32),
           decoration: BoxDecoration(
-            color: Colors.black.withOpacity(0.5),
+            color: Colors.black.withValues(alpha: 0.5),
             borderRadius: BorderRadius.circular(12),
           ),
           constraints: BoxConstraints(maxWidth: isMobile ? 340 : 650),
@@ -223,7 +223,7 @@ class AutoLoanPromoCards extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.05),
+                      color: Colors.black.withValues(alpha: 0.05),
                       blurRadius: 6,
                       offset: const Offset(0, 3),
                     ),

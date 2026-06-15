@@ -19,7 +19,7 @@ void showLoginSuccessDialog(BuildContext context) {
           borderRadius: BorderRadius.circular(20),
           boxShadow: [
             BoxShadow(
-              color: Colors.tealAccent.withOpacity(0.2),
+              color: Colors.tealAccent.withValues(alpha: 0.2),
               blurRadius: 12,
               offset: const Offset(0, 6),
             ),

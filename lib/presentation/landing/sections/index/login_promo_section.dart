@@ -27,6 +27,10 @@ class LoginPromoSection extends StatelessWidget {
                   const SizedBox(height: 24),
                   _promoCard(context, isMobile),
                   const SizedBox(height: 24),
+                  _loanProductsPromoCard(
+                    context,
+                    isMobile,
+                  ), // 👈 ADD THIS const SizedBox(height: 24),
                   _phonePreview(isMobile),
                 ],
               )
@@ -34,12 +38,95 @@ class LoginPromoSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Expanded(flex: 1, child: _loginPanel(context, isMobile)),
+
                   const SizedBox(width: 32),
-                  Expanded(flex: 1, child: _promoCard(context, isMobile)),
+
+                  // ⭐ CENTER COLUMN WITH TWO CARDS
+                  Expanded(
+                    flex: 1,
+                    child: Column(
+                      children: [
+                        _promoCard(context, isMobile),
+                        const SizedBox(height: 24),
+                        _loanProductsPromoCard(context, isMobile), // ⭐ NEW CARD
+                      ],
+                    ),
+                  ),
+
                   const SizedBox(width: 32),
+
                   Expanded(flex: 1, child: _phonePreview(isMobile)),
                 ],
               ),
+      ),
+    );
+  }
+
+  // 👉 Loan Products Promo Card (goes under the investing promo card)
+  Widget _loanProductsPromoCard(BuildContext context, bool isMobile) {
+    return Container(
+      padding: EdgeInsets.all(isMobile ? 16 : 24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 6,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            "Loans designed to help you move forward",
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontWeight: FontWeight.bold,
+              fontSize: isMobile ? 16 : 18,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "Explore personal, auto, business, and home loan options tailored to your goals.",
+            style: TextStyle(
+              fontFamily: 'Inter',
+              fontSize: isMobile ? 13 : 14,
+              color: Colors.black,
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // 👉 CTA Button
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pushNamed(
+                context,
+                '/apply',
+              ); // ← matches your other CTAs
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFB31B1B),
+              foregroundColor: Colors.white,
+              padding: EdgeInsets.symmetric(
+                horizontal: isMobile ? 16 : 20,
+                vertical: isMobile ? 10 : 12,
+              ),
+            ),
+            child: Text(
+              "Apply Now",
+              style: TextStyle(
+                fontFamily: 'Inter',
+                fontWeight: FontWeight.bold,
+                fontSize: isMobile ? 14 : 16,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -65,7 +152,7 @@ class LoginPromoSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 6,
             offset: const Offset(0, 3),
           ),
@@ -179,7 +266,7 @@ class LoginPromoSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(8),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             blurRadius: 6,
             offset: const Offset(0, 3),
           ),

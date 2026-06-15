@@ -51,7 +51,7 @@ class ContactLocationSection extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        "Investors Group of East Gate LLC",
+                        "Investors Solution LLC",
                         style: TextStyle(
                           fontFamily: 'Inter',
                           fontSize: isMobile ? 16 : 18,

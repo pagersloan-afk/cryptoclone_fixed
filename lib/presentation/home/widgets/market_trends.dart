@@ -63,7 +63,7 @@ class _MarketTrendsState extends State<MarketTrends> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: Colors.white.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -96,7 +96,7 @@ class _MarketTrendsState extends State<MarketTrends> {
                     child: ListView.builder(
                       scrollDirection: Axis.horizontal,
                       itemCount: 3,
-                      itemBuilder: (_, __) => _marketShimmerItem(),
+                      itemBuilder: (_, _) => _marketShimmerItem(),
                     ),
                   );
                 }
@@ -116,7 +116,7 @@ class _MarketTrendsState extends State<MarketTrends> {
                         margin: const EdgeInsets.only(right: 12),
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.05),
+                          color: Colors.white.withValues(alpha: 0.05),
                           borderRadius: BorderRadius.circular(12),
                         ),
                         child: Column(

@@ -179,8 +179,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     HapticFeedback.selectionClick();
     Navigator.of(context).push(
       PageRouteBuilder(
-        pageBuilder: (_, __, ___) => CoinDetailScreen(coinId: coinId),
-        transitionsBuilder: (_, animation, __, child) {
+        pageBuilder: (_, _, _) => CoinDetailScreen(coinId: coinId),
+        transitionsBuilder: (_, animation, _, child) {
           return FadeTransition(opacity: animation, child: child);
         },
       ),
@@ -222,7 +222,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               child: ListView.separated(
                 padding: const EdgeInsets.all(16),
                 itemCount: items.length + 1, // +1 for header
-                separatorBuilder: (_, __) =>
+                separatorBuilder: (_, _) =>
                     const Divider(color: Colors.white12),
                 itemBuilder: (context, index) {
                   if (index == 0) {
@@ -287,7 +287,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                 item.logoUrl,
                                 width: 32,
                                 height: 32,
-                                errorBuilder: (_, __, ___) =>
+                                errorBuilder: (_, _, _) =>
                                     const Icon(Icons.error, size: 32),
                               ),
                             ),

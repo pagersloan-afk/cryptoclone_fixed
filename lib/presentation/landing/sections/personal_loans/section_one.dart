@@ -23,7 +23,7 @@ class PersonalLoansHeroBanner extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.black.withOpacity(0.4), // hero-overlay
+                color: Colors.black.withValues(alpha: 0.4), // hero-overlay
                 borderRadius: BorderRadius.circular(8),
               ),
               constraints: const BoxConstraints(maxWidth: 600),

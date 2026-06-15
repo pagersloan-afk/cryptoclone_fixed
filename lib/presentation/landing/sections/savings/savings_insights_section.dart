@@ -89,8 +89,8 @@ class SavingsInsightsSection extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           gradient: LinearGradient(
             colors: [
-              Colors.black.withOpacity(0.55),
-              Colors.black.withOpacity(0.15),
+              Colors.black.withValues(alpha: 0.55),
+              Colors.black.withValues(alpha: 0.15),
             ],
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
@@ -118,7 +118,7 @@ class SavingsInsightsSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(10),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),

@@ -22,7 +22,8 @@ app.use(cors({
     if (
       origin.startsWith('http://localhost') ||
       origin.startsWith('http://127.0.0.1') ||
-      origin === 'https://www.igegvault.com'
+      origin === 'https://www.igegvault.com' ||
+      origin === 'https://igegvault.com'
     ) {
       return callback(null, true);
     }
@@ -32,6 +33,7 @@ app.use(cors({
   allowedHeaders: ['Content-Type'],
 }));
 
+
 // 🔹 Body parsing
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
@@ -40,13 +42,16 @@ app.use(bodyParser.json());
 app.use('/api', submitRoute);
 app.use('/api', ibmRoute);
 
-// 🔹 Debug: list registered routes
+// Debug: list registered routes
 console.log('Mounted submitRoute:', submitRoute);
-app._router.stack.forEach(r => {
-  if (r.route) {
-    console.log('Registered route:', r.route.path, '-', Object.keys(r.route.methods));
-  }
-});
+if (app._router && app._router.stack) {
+  app._router.stack.forEach(r => {
+    if (r.route) {
+      console.log('Registered route:', r.route.path, '-', Object.keys(r.route.methods));
+    }
+  });
+}
+
 
 // 🔹 IBM Key Validation Route
 app.post('/api/validate-ibm-key', async (req, res) => {

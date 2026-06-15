@@ -20,8 +20,8 @@ class SavingsHeroSection extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Colors.black.withOpacity(0.45),
-              Colors.black.withOpacity(0.15),
+              Colors.black.withValues(alpha: 0.45),
+              Colors.black.withValues(alpha: 0.15),
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -40,12 +40,12 @@ class SavingsHeroSection extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.all(isMobile ? 20 : 36),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.92),
+            color: Colors.white.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.black12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.12),
+                color: Colors.black.withValues(alpha: 0.12),
                 blurRadius: 14,
                 offset: const Offset(0, 4),
               ),

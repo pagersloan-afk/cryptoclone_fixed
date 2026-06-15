@@ -17,7 +17,7 @@ class LegalSectionBusiness extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              "Investors Group of East Gate LLC",
+              "Investors Solution LLC",
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             SizedBox(height: 8),
@@ -27,7 +27,7 @@ class LegalSectionBusiness extends StatelessWidget {
             Text("Email: info@igeginvestments.com"),
             SizedBox(height: 8),
             Text(
-              "View Business License: newyorkbusinessgo.com/company/5130181",
+              "View Business License: newyorkbusinessgo.com/company/4204282",
               style: TextStyle(
                 color: Color(0xFFC20000), // highlight link color
                 fontWeight: FontWeight.w500,

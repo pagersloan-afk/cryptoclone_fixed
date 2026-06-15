@@ -43,7 +43,7 @@ class _NewsWidgetState extends State<NewsWidget> {
         child: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.05), // ✅ Match Watchlist
+            color: Colors.white.withValues(alpha: 0.05), // ✅ Match Watchlist
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
@@ -151,7 +151,7 @@ class _NewsWidgetState extends State<NewsWidget> {
                     itemCount: snapshot.data!.length < 5
                         ? snapshot.data!.length
                         : 5,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final item = snapshot.data![index];
                       final title = item['title'] ?? 'Untitled';

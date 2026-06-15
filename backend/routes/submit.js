@@ -5,9 +5,21 @@ const router = express.Router();
 const multer = require('multer');
 const upload = multer();
 
-const db = require('./firebase'); // your firebase.js with admin.initializeApp()
+const db = require('./firebase');
 
-// 🔹 Generic Firestore Writer with Debug Logging + Clean Payload
+// 🔹 Email Transporter (Gmail SMTP)
+const nodemailer = require("nodemailer");
+
+const transporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: process.env.MAIL_USER,
+    pass: process.env.MAIL_PASS
+  }
+});
+
+
+// 🔹 Generic Firestore Writer + Email Notification
 const saveLoanApplication = async (data, req, res, label) => {
   try {
     console.log(`📥 Received ${label} submission`);
@@ -27,9 +39,27 @@ const saveLoanApplication = async (data, req, res, label) => {
 
     console.log('📝 Firestore payload (cleaned):', payload);
 
+    // 🔹 Save to Firestore
     const ref = await db.collection('loanApplications').add(payload);
     console.log(`✅ Firestore write success for ${label}, doc ID: ${ref.id}`);
 
+    // 🔹 Send Email Notification
+    await transporter.sendMail({
+      from: `"IGEG Vault" <${process.env.MAIL_USER}>`,
+      to: process.env.MAIL_TO || process.env.MAIL_USER, // fallback
+      subject: `New ${label} Submission`,
+      html: `
+        <h2>New ${label} Submission</h2>
+        <p><strong>Reference ID:</strong> ${payload.referenceId}</p>
+        <p><strong>Submitted At:</strong> ${payload.submittedAt}</p>
+        <hr>
+        <pre style="font-size:14px; white-space:pre-wrap;">${JSON.stringify(payload, null, 2)}</pre>
+      `
+    });
+
+    console.log(`📧 Email sent for ${label}`);
+
+    // 🔹 Return HTML success message
     res.status(200).send(`
       <div style="background:#f4fdf8; border:1px solid #cce5d8; padding:24px; border-radius:8px; font-family:sans-serif;">
         <h2 style="color:#00704A; margin-top:0;">✅ ${label} Application Received</h2>
@@ -38,12 +68,14 @@ const saveLoanApplication = async (data, req, res, label) => {
         <hr style="margin:16px 0;" />
         <p style="font-size:0.95em; color:#555;">
           Submission Timestamp: <strong>${new Date().toLocaleString()}</strong><br />
-          Reference ID: <strong>#${label.replace(/\s+/g, '')}-${Math.floor(Math.random() * 1000000)}</strong>
+          Reference ID: <strong>#${payload.referenceId}</strong>
         </p>
       </div>
     `);
+
   } catch (error) {
-    console.error(`❌ Firestore Error while saving ${label}:`, error);
+    console.error(`❌ Error while saving ${label}:`, error);
+
     res.status(500).send(`
       <div style="background:#fff4f4; border:1px solid #f5c2c7; padding:24px; border-radius:8px; font-family:sans-serif;">
         <h2 style="color:#B00020; margin-top:0;">❌ ${label} Submission Failed</h2>
@@ -52,6 +84,7 @@ const saveLoanApplication = async (data, req, res, label) => {
     `);
   }
 };
+
 
 
 // 🔹 Fix & Flip

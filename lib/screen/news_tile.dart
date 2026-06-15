@@ -28,7 +28,7 @@ class NewsTile extends StatelessWidget {
               width: 100,
               height: 80,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Container(
+              errorBuilder: (_, _, _) => Container(
                 width: 100,
                 height: 80,
                 color: Colors.grey.shade800,

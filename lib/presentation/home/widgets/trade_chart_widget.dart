@@ -11,7 +11,7 @@ class TradeChartWidget extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        color: Colors.white.withValues(alpha: 0.05),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -106,7 +106,7 @@ class TradeChartWidget extends StatelessWidget {
                         dotData: FlDotData(show: false),
                         belowBarData: BarAreaData(
                           show: true,
-                          color: Colors.greenAccent.withOpacity(0.3),
+                          color: Colors.greenAccent.withValues(alpha: 0.3),
                         ),
                       ),
                     ],

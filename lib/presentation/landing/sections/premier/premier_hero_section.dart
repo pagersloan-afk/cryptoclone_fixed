@@ -20,8 +20,8 @@ class PremierHeroSection extends StatelessWidget {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: [
-              Colors.black.withOpacity(0.55),
-              Colors.black.withOpacity(0.25),
+              Colors.black.withValues(alpha: 0.55),
+              Colors.black.withValues(alpha: 0.25),
             ],
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
@@ -40,12 +40,12 @@ class PremierHeroSection extends StatelessWidget {
         child: Container(
           padding: EdgeInsets.all(isMobile ? 20 : 32),
           decoration: BoxDecoration(
-            color: Colors.white.withOpacity(0.92),
+            color: Colors.white.withValues(alpha: 0.92),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(color: Colors.black12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.15),
+                color: Colors.black.withValues(alpha: 0.15),
                 blurRadius: 16,
                 offset: const Offset(0, 4),
               ),

@@ -184,7 +184,7 @@ class _PressPageState extends State<PressPage> {
               width: 120,
               height: 120,
               fit: BoxFit.cover,
-              errorBuilder: (_, __, ___) => Image.asset(
+              errorBuilder: (_, _, _) => Image.asset(
                 'assets/images/press_default.png',
                 width: 120,
                 height: 120,
