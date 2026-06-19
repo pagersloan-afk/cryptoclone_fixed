@@ -2,12 +2,14 @@ import 'package:http/http.dart' as http;
 import 'package:xml/xml.dart';
 
 class RssNewsService {
+  // ⭐ Route through your Node.js CORS proxy
   final Uri feedUrl = Uri.parse(
-    'https://www.coindesk.com/arc/outboundfeeds/rss/',
+    'https://igegvault.com/proxy?url=https://www.coindesk.com/arc/outboundfeeds/rss/',
   );
 
   Future<List<Map<String, String>>> fetchNews() async {
     final response = await http.get(feedUrl);
+
     if (response.statusCode == 200) {
       final document = XmlDocument.parse(response.body);
       final items = document.findAllElements('item');
@@ -17,6 +19,7 @@ class RssNewsService {
         final pubDate = item.getElement('pubDate')?.text ?? '';
         final enclosure = item.getElement('enclosure');
         final mediaContent = item.getElement('media:content');
+
         final imageUrl =
             enclosure?.getAttribute('url') ??
             mediaContent?.getAttribute('url') ??

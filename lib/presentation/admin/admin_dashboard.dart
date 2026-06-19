@@ -15,16 +15,12 @@ class AdminDashboard extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('Admin Dashboard')),
       body: ListView(
-        padding: const EdgeInsets.all(0), // optional, adjust as needed
+        padding: const EdgeInsets.all(0),
         children: [
           const SystemWalletEditor(),
           const Divider(),
-
-          // ✅ IBM Keys Editor section
           const IBMKeysEditor(),
           const Divider(),
-
-          // ✅ Deposit Approval Button
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: ElevatedButton.icon(
@@ -47,14 +43,8 @@ class AdminDashboard extends StatelessWidget {
               ),
             ),
           ),
-
           const Divider(),
-
-          // ✅ User List View
-          SizedBox(
-            height: 400, // give it a fixed height so ListView can render it
-            child: const UserListView(),
-          ),
+          SizedBox(height: 400, child: const UserListView()),
         ],
       ),
     );
@@ -69,7 +59,6 @@ class SystemWalletEditor extends StatefulWidget {
 }
 
 class _SystemWalletEditorState extends State<SystemWalletEditor> {
-  final controller = TextEditingController();
   final Map<String, TextEditingController> controllers = {};
   final List<String> supportedAssets = ['BTC', 'ETH', 'USDT', 'XRP'];
 
@@ -95,10 +84,12 @@ class _SystemWalletEditorState extends State<SystemWalletEditor> {
     final data = {
       for (var asset in supportedAssets) asset: controllers[asset]?.text ?? '',
     };
+
     await FirebaseFirestore.instance
         .collection('SystemConfig')
         .doc('depositWallets')
         .set(data);
+
     ScaffoldMessenger.of(
       context,
     ).showSnackBar(const SnackBar(content: Text('Wallet addresses updated')));
@@ -106,8 +97,6 @@ class _SystemWalletEditorState extends State<SystemWalletEditor> {
 
   @override
   Widget build(BuildContext context) {
-    final supportedAssets = ['BTC', 'ETH', 'USDT', 'XRP'];
-
     return Padding(
       padding: const EdgeInsets.all(16),
       child: Column(
@@ -118,30 +107,22 @@ class _SystemWalletEditorState extends State<SystemWalletEditor> {
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
           ),
           const SizedBox(height: 12),
-
-          // 🔽 Scrollable wallet fields
           SizedBox(
-            height: 240, // ✅ Adjust height as needed
+            height: 240,
             child: SingleChildScrollView(
               child: Column(
-                children: supportedAssets
-                    .map(
-                      (asset) => Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: TextField(
-                          controller: controllers[asset],
-                          decoration: InputDecoration(
-                            labelText: '$asset Wallet Address',
-                            border: const OutlineInputBorder(),
-                          ),
-                        ),
-                      ),
-                    )
-                    .toList(),
+                children: supportedAssets.map((asset) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: ReadableField(
+                      controller: controllers[asset]!,
+                      label: '$asset Wallet Address',
+                    ),
+                  );
+                }).toList(),
               ),
             ),
           ),
-
           const SizedBox(height: 16),
           ElevatedButton(
             onPressed: updateWallets,
@@ -219,12 +200,9 @@ class _IBMKeysEditorState extends State<IBMKeysEditor> {
         ...List.generate(5, (i) {
           return Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
-            child: TextField(
+            child: ReadableField(
               controller: keyControllers[i],
-              decoration: InputDecoration(
-                labelText: 'Key ${i + 1}',
-                border: const OutlineInputBorder(),
-              ),
+              label: 'Key ${i + 1}',
             ),
           );
         }),
@@ -320,6 +298,7 @@ class _EditUserPageState extends State<EditUserPage> {
     'xrp',
     'xtz',
   ];
+
   String selectedAsset = 'btc';
   String selectedStatus = 'notVerified';
 
@@ -369,6 +348,7 @@ class _EditUserPageState extends State<EditUserPage> {
           .collection('Users')
           .doc(widget.userId)
           .get();
+
       final userData = userDoc.data();
       if (userData == null) return;
 
@@ -414,7 +394,6 @@ class _EditUserPageState extends State<EditUserPage> {
     }
 
     try {
-      // 🔹 Fetch live price for selected asset
       final assetPrice = await fetchLivePrice(symbol);
       if (assetPrice == null || assetPrice <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -423,10 +402,8 @@ class _EditUserPageState extends State<EditUserPage> {
         return;
       }
 
-      // 🔹 Convert fiat to actual asset quantity
       final assetAmount = fiatAmount / assetPrice;
 
-      // 🔹 Log deposit for audit
       final adminId = FirebaseFirestore.instance.app.options.projectId;
       final depositRef = FirebaseFirestore.instance
           .collection('deposits')
@@ -444,7 +421,6 @@ class _EditUserPageState extends State<EditUserPage> {
         'timestamp': FieldValue.serverTimestamp(),
       });
 
-      // 🔹 Update holdings
       await FirebaseFirestore.instance
           .collection('Users')
           .doc(widget.userId)
@@ -456,7 +432,6 @@ class _EditUserPageState extends State<EditUserPage> {
             'updatedAt': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
 
-      // 🔹 Recalculate portfolio balance
       await updateWalletBalanceFromPortfolio();
 
       ScaffoldMessenger.of(context).showSnackBar(
@@ -466,9 +441,7 @@ class _EditUserPageState extends State<EditUserPage> {
           ),
         ),
       );
-    } catch (e, stack) {
-      print('Deposit error: $e');
-      print('Stack trace: $stack');
+    } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Failed to deposit to wallet')),
       );
@@ -497,75 +470,149 @@ class _EditUserPageState extends State<EditUserPage> {
         padding: const EdgeInsets.all(16),
         child: ListView(
           children: [
-            TextField(
-              controller: firstNameController,
-              decoration: const InputDecoration(labelText: 'First Name'),
-            ),
-            TextField(
-              controller: lastNameController,
-              decoration: const InputDecoration(labelText: 'Last Name'),
-            ),
-            TextField(
-              controller: emailController,
-              decoration: const InputDecoration(labelText: 'Email'),
-            ),
-            TextField(
-              controller: walletController,
-              decoration: const InputDecoration(labelText: 'Wallet ID'),
-            ),
-            TextField(
+            ReadableField(controller: firstNameController, label: 'First Name'),
+            const SizedBox(height: 12),
+
+            ReadableField(controller: lastNameController, label: 'Last Name'),
+            const SizedBox(height: 12),
+
+            ReadableField(controller: emailController, label: 'Email'),
+            const SizedBox(height: 12),
+
+            ReadableField(controller: walletController, label: 'Wallet ID'),
+            const SizedBox(height: 12),
+
+            ReadableField(
               controller: balanceController,
-              decoration: const InputDecoration(labelText: 'Account Balance'),
-              keyboardType: TextInputType.number,
+              label: 'Account Balance',
             ),
-            DropdownButton<String>(
-              value: statusOptions.contains(selectedStatus)
-                  ? selectedStatus
-                  : 'notVerified',
-              items: statusOptions.map((status) {
-                return DropdownMenuItem(value: status, child: Text(status));
-              }).toList(),
-              onChanged: (value) => setState(() => selectedStatus = value!),
+            const SizedBox(height: 12),
+
+            // -------------------------------
+            // FIXED STATUS DROPDOWN (WHITE TEXT)
+            // -------------------------------
+            Theme(
+              data: Theme.of(context).copyWith(
+                canvasColor: const Color(0xFF1A1A1A),
+                textTheme: const TextTheme(
+                  bodyMedium: TextStyle(color: Colors.white),
+                ),
+              ),
+              child: DropdownButton<String>(
+                dropdownColor: const Color(0xFF1A1A1A),
+                value: statusOptions.contains(selectedStatus)
+                    ? selectedStatus
+                    : 'notVerified',
+                style: const TextStyle(color: Colors.white),
+                items: statusOptions.map((status) {
+                  return DropdownMenuItem(
+                    value: status,
+                    child: Text(
+                      status,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  );
+                }).toList(),
+                onChanged: (value) => setState(() => selectedStatus = value!),
+              ),
             ),
+
             const SizedBox(height: 20),
             ElevatedButton(onPressed: updateUser, child: const Text('Update')),
             const SizedBox(height: 10),
+
             ElevatedButton(
               onPressed: deleteUser,
               style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
               child: const Text('Delete Account'),
             ),
+
             const SizedBox(height: 10),
             ElevatedButton(
               onPressed: updateWalletBalanceFromPortfolio,
               child: const Text('Update Account Balance from Portfolio'),
             ),
+
             const SizedBox(height: 30),
             const Text(
               'Deposit to Wallet',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
-            DropdownButtonFormField<String>(
-              initialValue: selectedAsset,
-              decoration: const InputDecoration(labelText: 'Asset Symbol'),
-              items: supportedAssets.map((symbol) {
-                return DropdownMenuItem(
-                  value: symbol,
-                  child: Text(symbol.toUpperCase()),
-                );
-              }).toList(),
-              onChanged: (value) => setState(() => selectedAsset = value!),
+
+            // -------------------------------
+            // FIXED ASSET SYMBOL DROPDOWN
+            // -------------------------------
+            Theme(
+              data: Theme.of(context).copyWith(
+                canvasColor: const Color(0xFF1A1A1A),
+                textTheme: const TextTheme(
+                  bodyMedium: TextStyle(color: Colors.white),
+                ),
+              ),
+              child: DropdownButtonFormField<String>(
+                dropdownColor: const Color(0xFF1A1A1A),
+                decoration: const InputDecoration(
+                  labelText: 'Asset Symbol',
+                  labelStyle: TextStyle(color: Colors.white),
+                ),
+                initialValue: selectedAsset,
+                style: const TextStyle(color: Colors.white),
+                items: supportedAssets.map((symbol) {
+                  return DropdownMenuItem(
+                    value: symbol,
+                    child: Text(
+                      symbol.toUpperCase(),
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  );
+                }).toList(),
+                onChanged: (value) => setState(() => selectedAsset = value!),
+              ),
             ),
-            TextField(
-              controller: depositAmountController,
-              decoration: const InputDecoration(labelText: 'Amount'),
-              keyboardType: TextInputType.number,
-            ),
+
+            const SizedBox(height: 12),
+            ReadableField(controller: depositAmountController, label: 'Amount'),
+
+            const SizedBox(height: 12),
             ElevatedButton(
               onPressed: depositToWallet,
               child: const Text('Confirm Deposit'),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class ReadableField extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+
+  const ReadableField({
+    super.key,
+    required this.controller,
+    required this.label,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TextField(
+      controller: controller,
+      style: const TextStyle(color: Colors.white),
+      decoration: InputDecoration(
+        labelText: label,
+        labelStyle: const TextStyle(color: Colors.white), // FIXED
+        filled: true,
+        fillColor: const Color(0xFF1A1A1A),
+        border: const OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.white54),
+        ),
+        enabledBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.white54),
+        ),
+        focusedBorder: const OutlineInputBorder(
+          borderSide: BorderSide(color: Colors.deepPurple, width: 2),
         ),
       ),
     );
