@@ -14,9 +14,10 @@ class TotalReturnsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DashboardStatCard(
+      icon: Icons.attach_money,
       title: "Total Returns",
-      value: "₦${amount.toStringAsFixed(2)}",
-      growth: "+${growth.toStringAsFixed(2)}% vs last month",
+      value: "\$${amount.toStringAsFixed(2)}",
+      growth: "${growth.toStringAsFixed(2)}% vs last month",
     );
   }
 }

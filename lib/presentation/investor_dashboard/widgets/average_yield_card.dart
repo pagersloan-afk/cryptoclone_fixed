@@ -10,9 +10,10 @@ class AverageYieldCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DashboardStatCard(
+      icon: Icons.bolt,
       title: "Average Yield (APY)",
       value: "${apy.toStringAsFixed(2)}%",
-      growth: "+${growth.toStringAsFixed(2)}% vs last month",
+      growth: "${growth.toStringAsFixed(2)}% vs last month",
     );
   }
 }

@@ -1,9 +1,27 @@
 import 'package:flutter/material.dart';
 
-class InvestorSidebar extends StatelessWidget {
+class InvestorSidebar extends StatefulWidget {
   final Function(String route) onNavigate;
 
-  const InvestorSidebar({super.key, required this.onNavigate});
+  // ⭐ NEW — Firestore data passed from dashboard
+  final Map<String, dynamic> user; // Users collection
+  final Map<String, dynamic> investor; // Investors collection
+  final Map<String, dynamic> wallet; // Wallets collection
+
+  const InvestorSidebar({
+    super.key,
+    required this.onNavigate,
+    required this.user,
+    required this.investor,
+    required this.wallet,
+  });
+
+  @override
+  State<InvestorSidebar> createState() => _InvestorSidebarState();
+}
+
+class _InvestorSidebarState extends State<InvestorSidebar> {
+  String activeRoute = "overview";
 
   @override
   Widget build(BuildContext context) {
@@ -23,68 +41,97 @@ class InvestorSidebar extends StatelessWidget {
           ),
         ],
       ),
-      child: Column(
-        children: [
-          _header(),
-          const SizedBox(height: 20),
-          _menuItem(Icons.dashboard, "Overview", "overview"),
-          _menuItem(Icons.account_balance_wallet, "Wallets", "wallets"),
-          _menuItem(Icons.trending_up, "Investments", "investments"),
-          _menuItem(Icons.percent, "Returns & Yield", "returns"),
-          _menuItem(Icons.credit_score, "Loan Eligibility", "loan"),
-          _menuItem(Icons.swap_horiz, "Transactions", "transactions"),
-          _menuItem(Icons.analytics, "Analytics", "analytics"),
-          _menuItem(Icons.support_agent, "Support", "support"),
-          const Spacer(),
-          _menuItem(Icons.settings, "Settings", "settings"),
-          const SizedBox(height: 20),
-        ],
+
+      child: ScrollConfiguration(
+        behavior: _NoGlowBehavior(),
+        child: SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _brandHeader(),
+
+              const SizedBox(height: 30),
+
+              _menuItem(Icons.dashboard, "Overview", "overview"),
+              _menuItem(Icons.account_balance_wallet, "Wallets", "wallets"),
+              _menuItem(Icons.trending_up, "Investments", "investments"),
+              _menuItem(Icons.percent, "Returns & Yield", "returns"),
+              _menuItem(Icons.credit_score, "Loan Eligibility", "loan"),
+              _menuItem(Icons.swap_horiz, "Transactions", "transactions"),
+              _menuItem(Icons.analytics, "Analytics", "analytics"),
+              _menuItem(Icons.support_agent, "Support", "support"),
+
+              const SizedBox(height: 40),
+              _menuItem(Icons.settings, "Settings", "settings"),
+
+              const SizedBox(height: 30),
+
+              _profileCard(), // ⭐ Firestore-powered profile
+              const SizedBox(height: 20),
+
+              _portfolioValueCard(), // ⭐ Firestore-powered portfolio value
+
+              const SizedBox(height: 30),
+            ],
+          ),
+        ),
       ),
     );
   }
 
-  Widget _header() {
-    return Container(
+  // ⭐ BRAND HEADER (Logo + Name)
+  Widget _brandHeader() {
+    return Padding(
       padding: const EdgeInsets.symmetric(vertical: 40),
-      child: Column(
-        children: const [
-          CircleAvatar(
-            radius: 40,
-            backgroundColor: Colors.white12,
-            child: Icon(Icons.person, size: 40, color: Colors.tealAccent),
-          ),
-          SizedBox(height: 12),
-          Text(
-            "GiftPay Investor",
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.savings, color: Colors.tealAccent, size: 32),
+          const SizedBox(width: 12),
+          const Text(
+            "IGEG Vault",
             style: TextStyle(
               color: Colors.white,
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
             ),
-          ),
-          SizedBox(height: 4),
-          Text(
-            "Premium Tier",
-            style: TextStyle(color: Colors.white54, fontSize: 14),
           ),
         ],
       ),
     );
   }
 
+  // ⭐ Animated Menu Item
   Widget _menuItem(IconData icon, String label, String route) {
+    final bool isActive = activeRoute == route;
+
     return InkWell(
-      onTap: () => onNavigate(route),
-      child: Container(
+      onTap: () {
+        setState(() => activeRoute = route);
+        widget.onNavigate(route);
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
         padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+        decoration: BoxDecoration(
+          color: isActive ? Colors.white.withOpacity(0.06) : Colors.transparent,
+          border: isActive
+              ? Border(left: BorderSide(color: Colors.tealAccent, width: 4))
+              : null,
+        ),
         child: Row(
           children: [
-            Icon(icon, color: Colors.tealAccent, size: 22),
+            Icon(
+              icon,
+              color: isActive ? Colors.tealAccent : Colors.white70,
+              size: 22,
+            ),
             const SizedBox(width: 16),
             Text(
               label,
-              style: const TextStyle(
-                color: Colors.white,
+              style: TextStyle(
+                color: isActive ? Colors.tealAccent : Colors.white,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
@@ -93,5 +140,126 @@ class InvestorSidebar extends StatelessWidget {
         ),
       ),
     );
+  }
+
+  // ⭐ PROFILE CARD (Avatar + Name + Tier — Firestore powered)
+  Widget _profileCard() {
+    // Read from Users collection
+    final firstName = widget.user["firstName"];
+    final lastName = widget.user["lastName"];
+    final fullName = widget.user["fullName"];
+
+    final name =
+        fullName ??
+        (firstName != null && lastName != null
+            ? "$firstName $lastName"
+            : firstName ?? "Investor");
+
+    final tier = widget.investor["tier"] ?? "Premium Investor";
+    final photoUrl = widget.user["photoUrl"];
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+      ),
+      child: Row(
+        children: [
+          // Avatar (Firestore)
+          CircleAvatar(
+            radius: 20,
+            backgroundColor: Colors.white12,
+            backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
+            child: photoUrl == null
+                ? const Icon(Icons.person, size: 22, color: Colors.tealAccent)
+                : null,
+          ),
+
+          const SizedBox(width: 14),
+
+          // Name + Tier
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                name,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                tier,
+                style: const TextStyle(color: Colors.white54, fontSize: 10),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ⭐ PORTFOLIO VALUE CARD (Firestore powered + USD)
+  Widget _portfolioValueCard() {
+    final totalValue = widget.wallet["totalPortfolioValue"] ?? 0.0;
+    final growth = widget.wallet["growthPercent"] ?? 0.0;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            "Total Portfolio Value",
+            style: TextStyle(color: Colors.white70, fontSize: 12),
+          ),
+          const SizedBox(height: 8),
+
+          // ⭐ USD formatting
+          Text(
+            "\$${totalValue.toStringAsFixed(2)}",
+            style: const TextStyle(
+              color: Colors.tealAccent,
+              fontSize: 19,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+
+          const SizedBox(height: 4),
+
+          // ⭐ Dynamic growth percentage
+          Text(
+            "${growth.toStringAsFixed(2)}% vs last month",
+            style: TextStyle(
+              color: growth >= 0 ? Colors.greenAccent : Colors.redAccent,
+              fontSize: 10,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ⭐ Removes Scroll Glow for Luxury UI
+class _NoGlowBehavior extends ScrollBehavior {
+  @override
+  Widget buildViewportChrome(
+    BuildContext context,
+    Widget child,
+    AxisDirection axisDirection,
+  ) {
+    return child;
   }
 }

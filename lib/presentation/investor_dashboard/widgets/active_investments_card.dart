@@ -14,9 +14,10 @@ class ActiveInvestmentsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DashboardStatCard(
+      icon: Icons.trending_up,
       title: "Active Investments",
       value: "$count",
-      growth: "+$newCount new vs last month",
+      growth: "$newCount new vs last month",
     );
   }
 }

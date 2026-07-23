@@ -8,39 +8,18 @@ class AdminDepositApprovalScreen extends StatelessWidget {
     String depositId,
     Map<String, dynamic> deposit,
   ) async {
-    final assetAmount = (deposit['assetAmount'] as num?)?.toDouble() ?? 0.0;
-    final assetType = (deposit['assetType'] ?? '').toString().toUpperCase();
     final userId = deposit['userId'] ?? '';
+    final method = (deposit['method'] ?? 'fiat').toString();
+    final depositAmount = (deposit['amount'] as num?)?.toDouble() ?? 0.0;
 
-    // 1. Approve the deposit
+    final userRef = FirebaseFirestore.instance.collection('Users').doc(userId);
+
     await FirebaseFirestore.instance
         .collection('deposits')
         .doc(depositId)
-        .update({
-          'status': 'approved',
-          'assetAmount': assetAmount,
-          'assetType': assetType,
-        });
+        .update({'status': 'approved'});
 
-    // 2. Update user's holdings (increment or set asset amount) and accountBalance
-    final userRef = FirebaseFirestore.instance.collection('Users').doc(userId);
-    final holdingRef = userRef.collection('holdings').doc(assetType);
     await FirebaseFirestore.instance.runTransaction((transaction) async {
-      // Update holdings
-      final holdingSnap = await transaction.get(holdingRef);
-      double prevAmount = 0.0;
-      if (holdingSnap.exists) {
-        final data = holdingSnap.data() as Map<String, dynamic>;
-        prevAmount = (data['amount'] as num?)?.toDouble() ?? 0.0;
-      }
-      final newAmount = prevAmount + assetAmount;
-      transaction.set(holdingRef, {
-        'symbol': assetType,
-        'amount': newAmount,
-        'updatedAt': FieldValue.serverTimestamp(),
-      }, SetOptions(merge: true));
-
-      // Update accountBalance (sum all holdings, or just increment)
       final userSnap = await transaction.get(userRef);
       double prevBalance = 0.0;
       if (userSnap.exists) {
@@ -51,21 +30,40 @@ class AdminDepositApprovalScreen extends StatelessWidget {
               double.tryParse(rawBalance.toString().replaceAll(',', '')) ?? 0.0;
         }
       }
-      final depositAmount = (deposit['amount'] as num?)?.toDouble() ?? 0.0;
       final newBalance = prevBalance + depositAmount;
       transaction.update(userRef, {
-        'accountBalance': newBalance.toStringAsFixed(2),
+        'accountBalance': newBalance,
         'updatedAt': FieldValue.serverTimestamp(),
       });
+
+      if (method == 'crypto') {
+        final assetAmount = (deposit['assetAmount'] as num?)?.toDouble() ?? 0.0;
+        final assetType = (deposit['assetType'] ?? '').toString().toUpperCase();
+        if (assetAmount > 0 && assetType.isNotEmpty) {
+          final holdingRef = userRef.collection('holdings').doc(assetType);
+          final holdingSnap = await transaction.get(holdingRef);
+          double prevAmount = 0.0;
+          if (holdingSnap.exists) {
+            final data = holdingSnap.data() as Map<String, dynamic>;
+            prevAmount = (data['amount'] as num?)?.toDouble() ?? 0.0;
+          }
+          final newAmount = prevAmount + assetAmount;
+          transaction.set(holdingRef, {
+            'symbol': assetType,
+            'amount': newAmount,
+            'updatedAt': FieldValue.serverTimestamp(),
+          }, SetOptions(merge: true));
+        }
+      }
     });
 
-    // 3. Log the transaction
     await FirebaseFirestore.instance.collection('Transactions').add({
       'userId': userId,
       'type': 'deposit',
-      'label': 'Deposit of \$${deposit['amount']}',
+      'label':
+          'Deposit of \$${depositAmount.toStringAsFixed(2)} (${method.toUpperCase()})',
       'date': DateTime.now().toString(),
-      'amount': '+\$${deposit['amount'].toStringAsFixed(2)}',
+      'amount': '+\$${depositAmount.toStringAsFixed(2)}',
       'timestamp': FieldValue.serverTimestamp(),
     });
   }
@@ -95,9 +93,12 @@ class AdminDepositApprovalScreen extends StatelessWidget {
             itemBuilder: (context, index) {
               final doc = pendingDeposits[index];
               final data = doc.data() as Map<String, dynamic>;
+              final method = (data['method'] ?? 'fiat').toString();
 
               return ListTile(
-                title: Text('Deposit via ${data['network']}'),
+                title: Text(
+                  'Deposit (${method.toUpperCase()}) via ${data['network']}',
+                ),
                 subtitle: Text('Amount: \$${data['amount']}'),
                 trailing: ElevatedButton(
                   onPressed: () => _approveDeposit(doc.id, data),

@@ -14,9 +14,10 @@ class TotalInvestedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DashboardStatCard(
+      icon: Icons.pie_chart,
       title: "Total Invested",
-      value: "₦${amount.toStringAsFixed(2)}",
-      growth: "+${growth.toStringAsFixed(2)}% vs last month",
+      value: "\$${amount.toStringAsFixed(2)}",
+      growth: "${growth.toStringAsFixed(2)}% vs last month",
     );
   }
 }
