@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:http/http.dart' as http;
+import 'dart:convert';
 
 class BusinessLoanForm extends StatefulWidget {
   const BusinessLoanForm({super.key});
@@ -37,7 +38,7 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
   String? _legalEntityType;
   String? _startMonth;
 
-  // Funding purposes (checkboxes -> multi-select)
+  // Funding purposes
   final Map<String, bool> _fundingPurposes = {
     "Expansion": false,
     "Equipment Purchase": false,
@@ -85,7 +86,7 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
     final body = {
       "loanType": "Business Loan",
       "loanAmount": _loanAmountController.text,
-      "fundingPurpose": selectedPurposes.join(","), // CSV for simple form posts
+      "fundingPurpose": selectedPurposes.join(","),
       "repaymentTerm": _repaymentTerm ?? "",
       "annualRevenue": _annualRevenueController.text,
       "creditScore": _creditScore ?? "",
@@ -113,11 +114,10 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
       final res = await http.post(
         Uri.parse("https://www.igegvault.com/api/submit-business"),
         headers: {"Content-Type": "application/json"},
-        body: body,
+        body: jsonEncode(body),
       );
 
       if (res.statusCode == 200) {
-        // ✅ Success dialog
         showDialog(
           context: context,
           barrierDismissible: false,
@@ -135,7 +135,11 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
               ),
               content: const Text(
                 "Your Business Loan form was submitted successfully!",
-                style: TextStyle(fontSize: 16),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.green, // ✅ High contrast success text
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               actions: [
                 TextButton(
@@ -160,7 +164,6 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
           ),
         );
       } else {
-        // ❌ Failure dialog
         showDialog(
           context: context,
           builder: (ctx) => Center(
@@ -187,7 +190,6 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
         );
       }
     } catch (e) {
-      // ⚠️ Exception dialog
       showDialog(
         context: context,
         builder: (ctx) => Center(
@@ -235,7 +237,6 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
             ),
             const SizedBox(height: 16),
 
-            // Funding request
             _buildTextField(
               "How much do you need? (\$)",
               _loanAmountController,
@@ -249,10 +250,17 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
+
             ..._fundingPurposes.keys.map((purpose) {
               return CheckboxListTile(
                 contentPadding: EdgeInsets.zero,
-                title: Text(purpose),
+                title: Text(
+                  purpose,
+                  style: const TextStyle(
+                    color: Colors.black, // High contrast checkbox text
+                    fontSize: 16,
+                  ),
+                ),
                 value: _fundingPurposes[purpose],
                 onChanged: (val) =>
                     setState(() => _fundingPurposes[purpose] = val ?? false),
@@ -275,7 +283,6 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
               onChanged: (v) => setState(() => _repaymentTerm = v),
             ),
 
-            // Business financials
             _buildTextField(
               "What's your annual revenue? (\$)",
               _annualRevenueController,
@@ -296,7 +303,6 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
               onChanged: (v) => setState(() => _creditScore = v),
             ),
 
-            // Contact info
             _buildTextField(
               "What is your name?",
               _fullNameController,
@@ -328,7 +334,6 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
               onChanged: (v) => setState(() => _dbaSame = v),
             ),
 
-            // Location
             _buildTextField(
               "Country/Region",
               _countryController,
@@ -347,7 +352,6 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
               keyboardType: TextInputType.url,
             ),
 
-            // Business details
             _buildTextField(
               "Industry Type",
               _industryTypeController,
@@ -369,6 +373,7 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
               required: true,
               onChanged: (v) => setState(() => _legalEntityType = v),
             ),
+
             _buildTextField(
               "Length of Ownership (Years)",
               _ownershipLengthController,
@@ -388,6 +393,7 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
               style: TextStyle(fontWeight: FontWeight.w600),
             ),
             const SizedBox(height: 8),
+
             Row(
               children: [
                 Expanded(
@@ -475,9 +481,20 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,
+        style: const TextStyle(
+          color: Colors.black, // ✅ High contrast input text
+          fontSize: 16,
+        ),
         decoration: InputDecoration(
           labelText: label,
+          labelStyle: const TextStyle(
+            color: Colors.black87, // ✅ Strong contrast label
+            fontWeight: FontWeight.w600,
+          ),
           hintText: placeholder,
+          hintStyle: const TextStyle(
+            color: Colors.black54, // Softer but readable
+          ),
           border: const OutlineInputBorder(),
         ),
         validator: required
@@ -491,7 +508,7 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
   Widget _buildDropdown(
     String label,
     List<String> options, {
-    String? initialValue, // use initialValue (value is deprecated)
+    String? initialValue,
     bool required = false,
     required ValueChanged<String?> onChanged,
   }) {
@@ -501,18 +518,26 @@ class _BusinessLoanFormState extends State<BusinessLoanForm> {
         initialValue: initialValue,
         decoration: InputDecoration(
           labelText: label,
+          labelStyle: const TextStyle(
+            color: Colors.black87, // High contrast label
+            fontWeight: FontWeight.w600,
+          ),
           border: const OutlineInputBorder(),
         ),
-        // 🔑 Adjustment: force dropdown menu background to white
-        dropdownColor: const Color.fromARGB(255, 230, 218, 218),
-        // 🔑 Adjustment: force selected item text color to black
-        style: const TextStyle(color: Colors.black),
+        dropdownColor: Colors.white,
+        style: const TextStyle(
+          color: Colors.black, // High contrast dropdown text
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
         items: options
             .map(
               (opt) => DropdownMenuItem(
                 value: opt,
-                // 🔑 Adjustment: ensure each option text is black
-                child: Text(opt, style: const TextStyle(color: Colors.black)),
+                child: Text(
+                  opt,
+                  style: const TextStyle(color: Colors.black, fontSize: 16),
+                ),
               ),
             )
             .toList(),

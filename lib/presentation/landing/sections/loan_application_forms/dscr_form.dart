@@ -91,15 +91,12 @@ class _DSCRFormState extends State<DSCRForm> {
 
     try {
       final res = await http.post(
-        Uri.parse(
-          "https://www.igegvault.com/api/submit-dscr",
-        ), // 🔑 correct production route
+        Uri.parse("https://www.igegvault.com/api/submit-dscr"),
         headers: {"Content-Type": "application/json"},
         body: jsonEncode(body),
       );
 
       if (res.statusCode == 200) {
-        // ✅ Success dialog
         showDialog(
           context: context,
           barrierDismissible: false,
@@ -117,7 +114,11 @@ class _DSCRFormState extends State<DSCRForm> {
               ),
               content: const Text(
                 "Your DSCR Rental form was submitted successfully!",
-                style: TextStyle(fontSize: 16),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.green, // High contrast success text
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               actions: [
                 TextButton(
@@ -148,7 +149,6 @@ class _DSCRFormState extends State<DSCRForm> {
           ),
         );
       } else {
-        // ❌ Failure dialog
         showDialog(
           context: context,
           builder: (ctx) => Center(
@@ -175,7 +175,6 @@ class _DSCRFormState extends State<DSCRForm> {
         );
       }
     } catch (e) {
-      // ⚠️ Exception dialog
       showDialog(
         context: context,
         builder: (ctx) => Center(
@@ -402,8 +401,19 @@ class _DSCRFormState extends State<DSCRForm> {
       child: TextFormField(
         controller: controller,
         keyboardType: keyboardType,
+        style: const TextStyle(
+          color: Colors.black, // High contrast input text
+          fontSize: 16,
+        ),
         decoration: InputDecoration(
           labelText: label,
+          labelStyle: const TextStyle(
+            color: Colors.black87, // Strong contrast label
+            fontWeight: FontWeight.w600,
+          ),
+          hintStyle: const TextStyle(
+            color: Colors.black54, // Softer but readable
+          ),
           border: const OutlineInputBorder(),
         ),
         validator: required
@@ -426,18 +436,26 @@ class _DSCRFormState extends State<DSCRForm> {
         initialValue: value,
         decoration: InputDecoration(
           labelText: label,
+          labelStyle: const TextStyle(
+            color: Colors.black87, // High contrast label
+            fontWeight: FontWeight.w600,
+          ),
           border: const OutlineInputBorder(),
         ),
-        // 🔑 Adjustment: force dropdown menu background to white
         dropdownColor: Colors.white,
-        // 🔑 Adjustment: force selected item text color to black
-        style: const TextStyle(color: Colors.black),
+        style: const TextStyle(
+          color: Colors.black, // High contrast dropdown text
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
         items: options
             .map(
               (opt) => DropdownMenuItem(
                 value: opt,
-                // 🔑 Adjustment: ensure each option text is black
-                child: Text(opt, style: const TextStyle(color: Colors.black)),
+                child: Text(
+                  opt,
+                  style: const TextStyle(color: Colors.black, fontSize: 16),
+                ),
               ),
             )
             .toList(),

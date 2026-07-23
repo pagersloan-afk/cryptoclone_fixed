@@ -90,10 +90,9 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
       );
 
       if (res.statusCode == 200) {
-        // ✅ Success dialog (centered by default)
         showDialog(
           context: context,
-          barrierDismissible: false, // user must tap OK
+          barrierDismissible: false,
           builder: (ctx) => Center(
             child: AlertDialog(
               shape: RoundedRectangleBorder(
@@ -108,7 +107,11 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
               ),
               content: const Text(
                 "Your Auto Loan form was submitted successfully!",
-                style: TextStyle(fontSize: 16),
+                style: TextStyle(
+                  fontSize: 16,
+                  color: Colors.green, // High contrast success text
+                  fontWeight: FontWeight.w600,
+                ),
               ),
               actions: [
                 TextButton(
@@ -128,7 +131,6 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
           ),
         );
       } else {
-        // ❌ Failure dialog
         showDialog(
           context: context,
           builder: (ctx) => Center(
@@ -155,7 +157,6 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
         );
       }
     } catch (e) {
-      // ⚠️ Exception dialog
       showDialog(
         context: context,
         builder: (ctx) => Center(
@@ -203,7 +204,6 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
             ),
             const SizedBox(height: 16),
 
-            // Vehicle Details
             _buildDropdown(
               "Vehicle Type",
               [
@@ -241,7 +241,6 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
               keyboardType: TextInputType.number,
             ),
 
-            // Loan Details
             _buildTextField(
               "Requested Loan Amount (\$)",
               _loanAmountController,
@@ -255,7 +254,6 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
               required: true,
             ),
 
-            // Financial Info
             _buildTextField(
               "Annual Income (\$)",
               _annualIncomeController,
@@ -288,7 +286,6 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
               onChanged: (v) => setState(() => _creditScore = v),
             ),
 
-            // Personal Info
             _buildTextField("Full Name", _fullNameController, required: true),
             _buildTextField(
               "Email Address",
@@ -315,7 +312,6 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
               placeholder: "XXX-XX-XXXX",
             ),
 
-            // Address
             _buildTextField(
               "Street Address",
               _addressController,
@@ -362,9 +358,20 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
         controller: controller,
         keyboardType: keyboardType,
         maxLines: maxLines,
+        style: const TextStyle(
+          color: Colors.black, // High contrast input text
+          fontSize: 16,
+        ),
         decoration: InputDecoration(
           labelText: label,
+          labelStyle: const TextStyle(
+            color: Colors.black87, // Strong contrast label
+            fontWeight: FontWeight.w600,
+          ),
           hintText: placeholder,
+          hintStyle: const TextStyle(
+            color: Colors.black54, // Softer but readable
+          ),
           border: const OutlineInputBorder(),
         ),
         validator: required
@@ -387,22 +394,25 @@ class _AutoLoanFormState extends State<AutoLoanForm> {
         initialValue: value,
         decoration: InputDecoration(
           labelText: label,
+          labelStyle: const TextStyle(
+            color: Colors.black87, // High contrast label
+            fontWeight: FontWeight.w600,
+          ),
           border: const OutlineInputBorder(),
         ),
-        dropdownColor: const Color.fromARGB(
-          255,
-          234,
-          229,
-          229,
-        ), // 🔑 force light background
-        style: const TextStyle(color: Colors.black), // 🔑 force black text
+        dropdownColor: Colors.white,
+        style: const TextStyle(
+          color: Colors.black, // High contrast dropdown text
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+        ),
         items: options
             .map(
               (opt) => DropdownMenuItem(
                 value: opt,
                 child: Text(
                   opt,
-                  style: const TextStyle(color: Colors.black), // ensure visible
+                  style: const TextStyle(color: Colors.black, fontSize: 16),
                 ),
               ),
             )

@@ -115,6 +115,22 @@ class _HomePageState extends State<HomePage> {
     ];
   }
 
+  @override
+  void dispose() {
+    // Cancel all async operations
+    _marketTrendsKey.currentState?.dispose();
+    _watchlistKey.currentState?.dispose();
+    _newsWidgetKey.currentState?.dispose();
+
+    // If you have timers, cancel them
+    // timer?.cancel();
+
+    // If you have streams, cancel them
+    // streamSubscription?.cancel();
+
+    super.dispose();
+  }
+
   Future<void> _refreshData() async {
     setState(() => isLoading = true);
     await Future.wait([_loadPortfolioBalance(), _loadChangePercent()]);

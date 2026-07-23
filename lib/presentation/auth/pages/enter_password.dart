@@ -8,6 +8,7 @@ import 'package:ecommerce_app/domain/auth/usecases/signin.dart';
 import 'package:ecommerce_app/presentation/auth/pages/forgot_password.dart';
 import 'package:ecommerce_app/presentation/home/pages/home.dart';
 import 'package:ecommerce_app/presentation/admin/admin_dashboard.dart'; // ✅ Add this import
+
 import 'package:ecommerce_app/widgets/success_dialog.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -68,15 +69,29 @@ class EnterPasswordPage extends StatelessWidget {
 
                         Future.delayed(const Duration(seconds: 2), () {
                           if (isAdmin) {
+                            // ADMIN ROUTE
                             AppNavigator.pushAndRemove(
                               context,
                               const AdminDashboard(),
                             );
                           } else {
-                            AppNavigator.pushAndRemove(
-                              context,
-                              HomePage(firstname: firstname),
-                            );
+                            // CHECK INVESTOR ROLE
+                            final isInvestor = data?['isInvestor'] == true;
+
+                            if (isInvestor) {
+                              // INVESTOR ROUTE
+                              Navigator.pushNamedAndRemoveUntil(
+                                context,
+                                '/investor-dashboard',
+                                (route) => false,
+                              );
+                            } else {
+                              // NORMAL USER ROUTE
+                              AppNavigator.pushAndRemove(
+                                context,
+                                HomePage(firstname: firstname),
+                              );
+                            }
                           }
                         });
                       } else {

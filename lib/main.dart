@@ -21,11 +21,14 @@ import 'package:ecommerce_app/presentation/landing/screen/premier.dart';
 import 'package:ecommerce_app/presentation/landing/screen/press.dart';
 import 'package:ecommerce_app/presentation/landing/screen/recent_deals.dart';
 import 'package:ecommerce_app/presentation/landing/screen/savings.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/investor_dashboard_page.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_stripe/flutter_stripe.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
+
 import 'presentation/splash/bloc/splash_cubit.dart';
 import 'presentation/splash/pages/splash.dart';
 import 'presentation/auth/pages/signin.dart';
@@ -35,26 +38,34 @@ import 'presentation/admin/admin_login.dart';
 import 'presentation/admin/admin_dashboard.dart';
 import 'presentation/wallet/pages/unified_activity_screen.dart';
 import 'screen/welcome_screen.dart';
+
 import 'package:url_strategy/url_strategy.dart';
+
+// ⭐ Firebase Core
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
+
+// ⭐ GetIt DI
+import 'service_locator.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // Initialize Supabase
-  // Supabase initializes inside SplashCubit
+  // ⭐ Initialize Firebase FIRST (fixes JavaScriptObject error)
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
-  // Clean URLs on web
+  // ⭐ Initialize GetIt BEFORE runApp()
+  await initializeDependencies();
+
   if (kIsWeb) {
-    setPathUrlStrategy();
+    setPathUrlStrategy(); // clean URLs
   } else {
-    // Stripe only on mobile/desktop
     Stripe.publishableKey =
         'pk_test_51SLgbsFbn4ZuXCmnhIqIRTubcyWXv73YeUONFpbtB3CS9YTaivm6jr9DKN9v6Dk9SYkBj4y8ri5cOb0ODpdu3zli00PS5oy50D';
     Stripe.merchantIdentifier = 'merchant.com.yourapp';
     await Stripe.instance.applySettings();
   }
 
-  // Firebase + service locator will initialize inside SplashCubit.appStarted()
   runApp(const MyApp());
 }
 
@@ -63,11 +74,25 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // ⭐ Fix "/" route on web
+    String initialRoute;
+    if (kIsWeb) {
+      final path = Uri.base.path; // "/", "/apply", "/signin", etc.
+      if (path == '/' || path.isEmpty) {
+        initialRoute = '/landing';
+      } else {
+        initialRoute = path;
+      }
+    } else {
+      initialRoute = '/landing';
+    }
+
     return BlocProvider(
       create: (_) => SplashCubit()..appStarted(),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'IGEG Vault',
+
         theme: ThemeData.dark().copyWith(
           textTheme: ThemeData.dark().textTheme.copyWith(
             bodyLarge: const TextStyle(fontFamily: 'Inter', fontSize: 16),
@@ -91,7 +116,16 @@ class MyApp extends StatelessWidget {
           ),
         ),
 
-        home: const SplashScreen(),
+        initialRoute: initialRoute,
+
+        // ⭐ Splash for mobile only
+        onGenerateRoute: (settings) {
+          if (!kIsWeb && settings.name == '/landing') {
+            return MaterialPageRoute(builder: (_) => const SplashScreen());
+          }
+          return null;
+        },
+
         routes: {
           '/landing': (_) => const LandingPage(),
           '/welcome': (_) => const WelcomeScreen(),
@@ -99,36 +133,52 @@ class MyApp extends StatelessWidget {
           '/signin': (_) => const SigninPage(),
           '/home': (_) => const HomePage(),
           '/main': (_) => const HomePage(),
+
           '/activity': (_) {
             final user = FirebaseAuth.instance.currentUser;
             final uid = user?.uid ?? '';
             return UnifiedActivityScreen(userId: uid);
           },
+
           '/admin-login': (_) => const AdminLoginPage(),
           '/admin-dashboard': (_) => const AdminDashboard(),
+
           '/mutual-funds': (_) => const MutualFundsPage(),
+          '/mutual-fund': (_) => const MutualFundForm(),
+
           '/about': (_) => const AboutPage(),
           '/auto-loans': (_) => const AutoLoansPage(),
           '/commercial': (_) => const CommercialPage(),
           '/contact': (_) => const ContactPage(),
-          '/apply': (context) => const LoanApplicationPortal(),
-          '/mutual-fund': (context) => const MutualFundForm(),
+
+          '/apply': (_) => const LoanApplicationPortal(),
+
           '/recent-deals': (_) => const RecentDealsPage(),
           '/dscr-rental': (_) => const DscrRentalPage(),
           '/fix-and-flip': (_) => const FixAndFlipPage(),
           '/home-loans': (_) => const HomeLoansPage(),
           '/new-construction': (_) => const NewConstructionPage(),
           '/personal-loans': (_) => const PersonalLoansPage(),
-          '/legal': (context) => const LegalPage(),
-          '/security': (context) => const LegalPage(),
+
+          '/legal': (_) => const LegalPage(),
+          '/security': (_) => const LegalPage(),
+
           '/investing': (_) => const InvestingWealthPage(),
           '/business': (_) => const BusinessPage(),
           '/corporate-banking': (_) => const CorporateBankingPage(),
+
           '/checking': (_) => const CheckingPage(),
           '/savings': (_) => const SavingsPage(),
           '/premier': (_) => const PremierPage(),
+
           '/press': (_) => PressPage(),
           '/entertainment': (_) => const EntertainmentFilmPage(),
+
+          '/investor-dashboard': (_) {
+            final user = FirebaseAuth.instance.currentUser;
+            final uid = user?.uid ?? '';
+            return InvestorDashboardPage(userId: uid);
+          },
         },
       ),
     );

@@ -70,6 +70,7 @@ class MainNavigation extends StatelessWidget {
                     currentRoute,
                     isMobile,
                   ),
+
                   _mainLink(
                     context,
                     '/about',
@@ -124,6 +125,7 @@ class MainNavigation extends StatelessWidget {
                     currentRoute,
                     isMobile,
                   ),
+
                   _mainLink(
                     context,
                     '/about',

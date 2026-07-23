@@ -28,6 +28,13 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController _postalCodeCon = TextEditingController();
   final TextEditingController _cityCon = TextEditingController();
 
+  bool wantsToJoinInvestorProgram = false;
+
+  final TextEditingController _incomeCon = TextEditingController();
+  final TextEditingController _netWorthCon = TextEditingController();
+  final TextEditingController _experienceCon = TextEditingController();
+  final TextEditingController _sourceOfFundsCon = TextEditingController();
+
   String? selectedCountry;
   String? selectedState;
   String? selectedCity;
@@ -161,6 +168,45 @@ class _SignupPageState extends State<SignupPage> {
                     _buildField('City', controller: _cityCon),
 
                     _buildField('Postal Code', controller: _postalCodeCon),
+
+                    const SizedBox(height: 24),
+                    Text(
+                      'Do you want to join the Investor Program?',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+
+                    SwitchListTile(
+                      value: wantsToJoinInvestorProgram,
+                      onChanged: (val) {
+                        setState(() => wantsToJoinInvestorProgram = val);
+                      },
+                      activeColor: Colors.tealAccent,
+                      title: const Text(
+                        'Join as Investor',
+                        style: TextStyle(color: Colors.white),
+                      ),
+                    ),
+                    if (wantsToJoinInvestorProgram) ...[
+                      const SizedBox(height: 16),
+                      _buildField(
+                        'Annual Income (USD)',
+                        controller: _incomeCon,
+                      ),
+                      _buildField('Net Worth (USD)', controller: _netWorthCon),
+                      _buildField(
+                        'Investment Experience',
+                        controller: _experienceCon,
+                      ),
+                      _buildField(
+                        'Source of Funds',
+                        controller: _sourceOfFundsCon,
+                      ),
+                    ],
+
                     const SizedBox(height: 24),
                     SizedBox(
                       width: double.infinity,
@@ -327,6 +373,7 @@ class _SignupPageState extends State<SignupPage> {
 
       await userCredential.user?.sendEmailVerification();
 
+      // ---------------- USER DOCUMENT ----------------
       await FirebaseFirestore.instance
           .collection('Users')
           .doc(userCredential.user!.uid)
@@ -345,8 +392,53 @@ class _SignupPageState extends State<SignupPage> {
             'accountBalance': '0.00',
             'status': 'Not verified',
             'walletId': '',
+
+            // NEW FIELDS
+            'isInvestor': wantsToJoinInvestorProgram,
+            'investorOnboardingStage': wantsToJoinInvestorProgram
+                ? 'basic_submitted'
+                : 'none',
           });
 
+      // ---------------- INVESTOR LOGIC ----------------
+      if (wantsToJoinInvestorProgram) {
+        // Create investor profile
+        await FirebaseFirestore.instance
+            .collection('Investors')
+            .doc(userCredential.user!.uid)
+            .set({
+              'investorId': userCredential.user!.uid,
+              'income': _incomeCon.text.trim(),
+              'netWorth': _netWorthCon.text.trim(),
+              'experience': _experienceCon.text.trim(),
+              'sourceOfFunds': _sourceOfFundsCon.text.trim(),
+              'totalReturns': 0.0,
+              'apy': 0.0,
+              'monthlyReturn': 0.0,
+              'maxLoanEligible': 0.0,
+              'createdAt': Timestamp.now(),
+            });
+
+        // Create wallet
+        final walletRef = await FirebaseFirestore.instance
+            .collection('Wallets')
+            .add({
+              'investorId': userCredential.user!.uid,
+              'availableBalance': 0.0,
+              'lockedBalance': 0.0,
+              'totalInvested': 0.0,
+              'totalReturns': 0.0,
+              'status': 'active',
+            });
+
+        // Update user with walletId
+        await FirebaseFirestore.instance
+            .collection('Users')
+            .doc(userCredential.user!.uid)
+            .update({'walletId': walletRef.id});
+      }
+
+      // ---------------- UI FEEDBACK ----------------
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -395,12 +487,27 @@ class _SignupPageState extends State<SignupPage> {
       if (user != null && user.emailVerified) {
         timer.cancel();
         if (!mounted) return;
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(
-            builder: (_) => HomePage(firstname: _firstNameCon.text.trim()),
-          ),
-        );
+
+        // ⭐ Fetch user document to check investor status
+        final userDoc = await FirebaseFirestore.instance
+            .collection('Users')
+            .doc(user.uid)
+            .get();
+
+        final isInvestor = userDoc['isInvestor'] ?? false;
+
+        if (isInvestor) {
+          // ⭐ Redirect investor to investor dashboard
+          Navigator.pushReplacementNamed(context, '/investor-dashboard');
+        } else {
+          // ⭐ Redirect normal user to home page
+          Navigator.pushReplacement(
+            context,
+            MaterialPageRoute(
+              builder: (_) => HomePage(firstname: _firstNameCon.text.trim()),
+            ),
+          );
+        }
       }
     });
   }
