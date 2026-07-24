@@ -56,7 +56,7 @@ class LoanEligibilityCard extends StatelessWidget {
                 child: Text(
                   "${eligibilityScore.toStringAsFixed(0)}%",
                   style: const TextStyle(
-                    fontSize: 22,
+                    fontSize: 32,
                     fontWeight: FontWeight.bold,
                     color: Colors.tealAccent,
                   ),
@@ -70,7 +70,7 @@ class LoanEligibilityCard extends StatelessWidget {
           Text(
             "Eligible Amount: ${currency.format(eligibleAmount)}",
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 18,
               color: Colors.white,
               fontWeight: FontWeight.w600,
             ),
@@ -96,7 +96,10 @@ class LoanEligibilityCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
               ),
             ),
-            child: const Text("View Eligibility Details"),
+            child: const Text(
+              "View Eligibility Details",
+              style: TextStyle(fontWeight: FontWeight.bold),
+            ),
           ),
         ],
       ),

@@ -9,7 +9,6 @@ import 'package:ecommerce_app/presentation/investor_dashboard/bloc/investor_dash
 import 'package:ecommerce_app/presentation/investor_dashboard/repository/investor_repository.dart';
 
 import 'package:ecommerce_app/presentation/investor_dashboard/widgets/sidebar.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/wallet_card.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/widgets/loan_eligibility_card.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/widgets/investments_card.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/widgets/transactions_card.dart';
@@ -240,12 +239,11 @@ class InvestorDashboardPage extends StatelessWidget {
                                   const SizedBox(width: 16),
                                   Expanded(
                                     child: PortfolioPerformanceCard(
-                                      growthPercent:
-                                          investor["portfolioGrowth"] ?? 0,
-                                      totalValue:
-                                          investor["portfolioValue"] ?? 0,
+                                      portfolio:
+                                          investor, // ⭐ FIXED — pass full portfolio map
                                     ),
                                   ),
+
                                   const SizedBox(width: 16),
                                   Expanded(
                                     child: AssetAllocationCard(

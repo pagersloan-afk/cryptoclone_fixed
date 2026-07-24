@@ -9,19 +9,22 @@ class AdminDepositApprovalScreen extends StatelessWidget {
     Map<String, dynamic> deposit,
   ) async {
     final userId = deposit['userId'] ?? '';
-    final method = (deposit['method'] ?? 'fiat').toString();
+    final method = (deposit['method'] ?? 'fiat').toString().toLowerCase();
     final depositAmount = (deposit['amount'] as num?)?.toDouble() ?? 0.0;
 
     final userRef = FirebaseFirestore.instance.collection('Users').doc(userId);
 
+    // ⭐ Mark deposit as approved
     await FirebaseFirestore.instance
         .collection('deposits')
         .doc(depositId)
         .update({'status': 'approved'});
 
+    // ⭐ Update USER accountBalance (always)
     await FirebaseFirestore.instance.runTransaction((transaction) async {
       final userSnap = await transaction.get(userRef);
       double prevBalance = 0.0;
+
       if (userSnap.exists) {
         final userData = userSnap.data() as Map<String, dynamic>;
         final rawBalance = userData['accountBalance'];
@@ -30,24 +33,31 @@ class AdminDepositApprovalScreen extends StatelessWidget {
               double.tryParse(rawBalance.toString().replaceAll(',', '')) ?? 0.0;
         }
       }
+
       final newBalance = prevBalance + depositAmount;
+
       transaction.update(userRef, {
         'accountBalance': newBalance,
         'updatedAt': FieldValue.serverTimestamp(),
       });
 
+      // ⭐ CRYPTO DEPOSIT HANDLING
       if (method == 'crypto') {
         final assetAmount = (deposit['assetAmount'] as num?)?.toDouble() ?? 0.0;
         final assetType = (deposit['assetType'] ?? '').toString().toUpperCase();
+
         if (assetAmount > 0 && assetType.isNotEmpty) {
           final holdingRef = userRef.collection('holdings').doc(assetType);
           final holdingSnap = await transaction.get(holdingRef);
+
           double prevAmount = 0.0;
           if (holdingSnap.exists) {
             final data = holdingSnap.data() as Map<String, dynamic>;
             prevAmount = (data['amount'] as num?)?.toDouble() ?? 0.0;
           }
+
           final newAmount = prevAmount + assetAmount;
+
           transaction.set(holdingRef, {
             'symbol': assetType,
             'amount': newAmount,
@@ -57,6 +67,37 @@ class AdminDepositApprovalScreen extends StatelessWidget {
       }
     });
 
+    // ⭐ FIAT USD DEPOSIT HANDLING (NEW)
+    if (method == 'fiat' || method == 'usd') {
+      // Update investor wallet balance
+      final walletQuery = await FirebaseFirestore.instance
+          .collection('Wallets')
+          .where('investorId', isEqualTo: userId)
+          .limit(1)
+          .get();
+
+      if (walletQuery.docs.isNotEmpty) {
+        final walletDoc = walletQuery.docs.first.reference;
+
+        await walletDoc.update({
+          'availableBalance': FieldValue.increment(depositAmount),
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      }
+
+      // Update investor portfolio totals
+      final investorRef = FirebaseFirestore.instance
+          .collection('Investors')
+          .doc(userId);
+
+      await investorRef.update({
+        'totalInvested': FieldValue.increment(depositAmount),
+        'portfolioValue': FieldValue.increment(depositAmount),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+    }
+
+    // ⭐ Log transaction
     await FirebaseFirestore.instance.collection('Transactions').add({
       'userId': userId,
       'type': 'deposit',

@@ -1,5 +1,6 @@
 import 'package:ecommerce_app/presentation/investor_dashboard/dashboard_stat_card.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 
 class TotalReturnsCard extends StatelessWidget {
   final double amount;
@@ -13,10 +14,12 @@ class TotalReturnsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final currency = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
+
     return DashboardStatCard(
       icon: Icons.attach_money,
       title: "Total Returns",
-      value: "\$${amount.toStringAsFixed(2)}",
+      value: currency.format(amount), // ✅ formatted with comma
       growth: "${growth.toStringAsFixed(2)}% vs last month",
     );
   }

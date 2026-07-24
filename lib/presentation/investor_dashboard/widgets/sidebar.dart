@@ -52,17 +52,36 @@ class _InvestorSidebarState extends State<InvestorSidebar> {
 
               const SizedBox(height: 30),
 
-              _menuItem(Icons.dashboard, "Overview", "overview"),
-              _menuItem(Icons.account_balance_wallet, "Wallets", "wallets"),
-              _menuItem(Icons.trending_up, "Investments", "investments"),
-              _menuItem(Icons.percent, "Returns & Yield", "returns"),
-              _menuItem(Icons.credit_score, "Loan Eligibility", "loan"),
-              _menuItem(Icons.swap_horiz, "Transactions", "transactions"),
-              _menuItem(Icons.analytics, "Analytics", "analytics"),
-              _menuItem(Icons.support_agent, "Support", "support"),
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 20),
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.04),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: Colors.white.withOpacity(0.08)),
+                ),
+                child: Column(
+                  children: [
+                    _menuItem(Icons.dashboard, "Overview", "overview"),
+                    _menuItem(
+                      Icons.account_balance_wallet,
+                      "Wallets",
+                      "wallets",
+                    ),
+                    _menuItem(Icons.trending_up, "Investments", "investments"),
+                    _menuItem(Icons.folder_special, "Portfolio", "portfolio"),
+                    _menuItem(Icons.percent, "Returns & Yield", "returns"),
+                    _menuItem(Icons.credit_score, "Loan Eligibility", "loan"),
+                    _menuItem(Icons.swap_horiz, "Transactions", "transactions"),
+                    _menuItem(Icons.analytics, "Analytics", "analytics"),
+                    _menuItem(Icons.support_agent, "Support", "support"),
 
-              const SizedBox(height: 40),
-              _menuItem(Icons.settings, "Settings", "settings"),
+                    const SizedBox(height: 20),
+
+                    _menuItem(Icons.settings, "Settings", "settings"),
+                  ],
+                ),
+              ),
 
               const SizedBox(height: 30),
 
@@ -81,8 +100,14 @@ class _InvestorSidebarState extends State<InvestorSidebar> {
 
   // ⭐ BRAND HEADER (Logo + Name)
   Widget _brandHeader() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 40),
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.06),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: Colors.white.withOpacity(0.1)),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -92,7 +117,7 @@ class _InvestorSidebarState extends State<InvestorSidebar> {
             "IGEG Vault",
             style: TextStyle(
               color: Colors.white,
-              fontSize: 22,
+              fontSize: 18,
               fontWeight: FontWeight.w800,
             ),
           ),
@@ -105,40 +130,54 @@ class _InvestorSidebarState extends State<InvestorSidebar> {
   Widget _menuItem(IconData icon, String label, String route) {
     final bool isActive = activeRoute == route;
 
-    return InkWell(
-      onTap: () {
-        setState(() => activeRoute = route);
-        widget.onNavigate(route);
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        curve: Curves.easeOut,
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
-        decoration: BoxDecoration(
-          color: isActive ? Colors.white.withOpacity(0.06) : Colors.transparent,
-          border: isActive
-              ? Border(left: BorderSide(color: Colors.tealAccent, width: 4))
-              : null,
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: isActive ? Colors.tealAccent : Colors.white70,
-              size: 22,
-            ),
-            const SizedBox(width: 16),
-            Text(
-              label,
-              style: TextStyle(
-                color: isActive ? Colors.tealAccent : Colors.white,
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 1.0, end: isActive ? 1.08 : 1.0),
+      duration: const Duration(milliseconds: 250),
+      curve: Curves.easeOutBack,
+      builder: (context, scale, child) {
+        return Transform.scale(
+          scale: scale,
+          child: InkWell(
+            onTap: () {
+              setState(() => activeRoute = route);
+              widget.onNavigate(route);
+            },
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 200),
+              curve: Curves.easeOut,
+              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+              decoration: BoxDecoration(
+                color: isActive
+                    ? Colors.white.withOpacity(0.06)
+                    : Colors.transparent,
+                border: isActive
+                    ? Border(
+                        left: BorderSide(color: Colors.tealAccent, width: 4),
+                      )
+                    : null,
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    color: isActive ? Colors.tealAccent : Colors.white70,
+                    size: 22,
+                  ),
+                  const SizedBox(width: 16),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      color: isActive ? Colors.tealAccent : Colors.white,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 

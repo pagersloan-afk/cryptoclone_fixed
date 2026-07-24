@@ -3,18 +3,17 @@ import 'package:intl/intl.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 class PortfolioPerformanceCard extends StatelessWidget {
-  final double growthPercent;
-  final double totalValue;
+  final Map<String, dynamic> portfolio;
 
-  const PortfolioPerformanceCard({
-    super.key,
-    required this.growthPercent,
-    required this.totalValue,
-  });
+  const PortfolioPerformanceCard({super.key, required this.portfolio});
 
   @override
   Widget build(BuildContext context) {
     final currency = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
+
+    final totalValue = (portfolio["total"] ?? 0).toDouble();
+    final totalGrowth = (portfolio["totalGrowth"] ?? 0).toDouble();
+    final returns = (portfolio["returns"] ?? 0).toDouble();
 
     return Container(
       height: 300,
@@ -39,20 +38,84 @@ class PortfolioPerformanceCard extends StatelessWidget {
           ),
 
           const SizedBox(height: 10),
+
+          // ⭐ Correct total growth from repository
           Text(
-            "+${growthPercent.toStringAsFixed(2)}% Total Growth",
+            "+${totalGrowth.toStringAsFixed(2)}% Total Growth",
             style: const TextStyle(fontSize: 12, color: Colors.greenAccent),
           ),
 
           const SizedBox(height: 20),
 
-          // ⭐ REAL LINE CHART
+          // ⭐ Your upgraded chart stays the same
           SizedBox(
-            height: 140,
+            height: 160,
             child: LineChart(
               LineChartData(
-                gridData: FlGridData(show: false),
-                titlesData: FlTitlesData(show: false),
+                minX: 0,
+                maxX: 4,
+                minY: 0,
+                maxY: 3,
+                lineTouchData: LineTouchData(
+                  enabled: true,
+                  touchTooltipData: LineTouchTooltipData(
+                    getTooltipItems: (spots) {
+                      return spots.map((spot) {
+                        return LineTooltipItem(
+                          "Day ${spot.x.toInt() + 1}\n${spot.y.toStringAsFixed(2)}",
+                          const TextStyle(
+                            color: Colors.tealAccent,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        );
+                      }).toList();
+                    },
+                  ),
+                ),
+                gridData: FlGridData(
+                  show: true,
+                  drawVerticalLine: false,
+                  getDrawingHorizontalLine: (value) {
+                    return FlLine(
+                      color: Colors.white.withOpacity(0.05),
+                      strokeWidth: 1,
+                    );
+                  },
+                ),
+                titlesData: FlTitlesData(
+                  show: true,
+                  bottomTitles: AxisTitles(
+                    sideTitles: SideTitles(
+                      showTitles: true,
+                      interval: 1,
+                      getTitlesWidget: (value, meta) {
+                        final labels = [
+                          "May 1",
+                          "May 8",
+                          "May 15",
+                          "May 22",
+                          "May 29",
+                        ];
+                        return Text(
+                          labels[value.toInt()],
+                          style: const TextStyle(
+                            color: Colors.white54,
+                            fontSize: 10,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  leftTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  topTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                  rightTitles: AxisTitles(
+                    sideTitles: SideTitles(showTitles: false),
+                  ),
+                ),
                 borderData: FlBorderData(show: false),
                 lineBarsData: [
                   LineChartBarData(
@@ -60,6 +123,17 @@ class PortfolioPerformanceCard extends StatelessWidget {
                     color: Colors.tealAccent,
                     barWidth: 3,
                     dotData: FlDotData(show: false),
+                    belowBarData: BarAreaData(
+                      show: true,
+                      gradient: LinearGradient(
+                        colors: [
+                          Colors.tealAccent.withOpacity(0.35),
+                          Colors.tealAccent.withOpacity(0.05),
+                        ],
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                      ),
+                    ),
                     spots: const [
                       FlSpot(0, 1),
                       FlSpot(1, 1.4),
@@ -75,13 +149,37 @@ class PortfolioPerformanceCard extends StatelessWidget {
 
           const Spacer(),
 
-          Text(
-            currency.format(totalValue),
-            style: const TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.bold,
-              color: Colors.tealAccent,
-            ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // ⭐ Correct total portfolio value
+              Text(
+                currency.format(totalValue),
+                style: const TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.tealAccent,
+                ),
+              ),
+              ElevatedButton(
+                onPressed: () => Navigator.pushNamed(context, "/portfolio"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.tealAccent,
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  "View Portfolio",
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
           ),
         ],
       ),

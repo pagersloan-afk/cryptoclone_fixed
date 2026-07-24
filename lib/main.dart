@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/presentation/investor_dashboard/screens/investor_portfolio_screen.dart';
 import 'package:ecommerce_app/presentation/landing/screen/about.dart';
 import 'package:ecommerce_app/presentation/landing/screen/auto_loans.dart';
 import 'package:ecommerce_app/presentation/landing/screen/business.dart';
@@ -142,6 +143,12 @@ class MyApp extends StatelessWidget {
 
           '/admin-login': (_) => const AdminLoginPage(),
           '/admin-dashboard': (_) => const AdminDashboard(),
+
+          '/portfolio': (_) {
+            final user = FirebaseAuth.instance.currentUser;
+            final uid = user?.uid ?? '';
+            return InvestorPortfolioScreen(investorId: uid);
+          },
 
           '/mutual-funds': (_) => const MutualFundsPage(),
           '/mutual-fund': (_) => const MutualFundForm(),

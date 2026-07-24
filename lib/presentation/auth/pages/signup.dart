@@ -408,14 +408,42 @@ class _SignupPageState extends State<SignupPage> {
             .doc(userCredential.user!.uid)
             .set({
               'investorId': userCredential.user!.uid,
+
+              // --- Financial Profile ---
               'income': _incomeCon.text.trim(),
               'netWorth': _netWorthCon.text.trim(),
               'experience': _experienceCon.text.trim(),
               'sourceOfFunds': _sourceOfFundsCon.text.trim(),
+
+              // --- Portfolio Metrics ---
+              'totalInvested': 0.0,
+              'investedGrowth': 0.0,
+
+              'activeInvestments': 0,
+              'newInvestments': 0,
+
               'totalReturns': 0.0,
+              'returnsGrowth': 0.0,
+
+              // --- Portfolio Yield ---
+              'averageYield': 0.0,
+              'yieldGrowth': 0.0,
+
+              // --- Loan Eligibility ---
               'apy': 0.0,
-              'monthlyReturn': 0.0,
               'maxLoanEligible': 0.0,
+              'monthlyReturn': 0.0,
+              'eligibilityScore': 0.0,
+
+              // --- Portfolio Performance ---
+              'portfolioGrowth': 0.0,
+              'portfolioValue': 0.0,
+              "totalGrowth": 0.0,
+
+              // --- Asset Allocation ---
+              'assetAllocation': {},
+
+              // --- Metadata ---
               'createdAt': Timestamp.now(),
             });
 

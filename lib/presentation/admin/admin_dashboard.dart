@@ -272,6 +272,7 @@ class _EditUserPageState extends State<EditUserPage> {
   final depositAmountController = TextEditingController();
 
   final List<String> supportedAssets = [
+    'usd',
     'usdt',
     'doge',
     'ada',
@@ -383,7 +384,7 @@ class _EditUserPageState extends State<EditUserPage> {
   }
 
   Future<void> depositToWallet() async {
-    final symbol = selectedAsset;
+    final symbol = selectedAsset.toLowerCase();
     final fiatAmount = double.tryParse(depositAmountController.text) ?? 0.0;
 
     if (symbol.isEmpty || fiatAmount <= 0) {
@@ -394,6 +395,36 @@ class _EditUserPageState extends State<EditUserPage> {
     }
 
     try {
+      // ⭐ FIAT USD DEPOSIT — NO PRICE LOOKUP
+      if (symbol == 'usd') {
+        final adminId = FirebaseFirestore.instance.app.options.projectId;
+        final depositRef = FirebaseFirestore.instance
+            .collection('deposits')
+            .doc();
+
+        await depositRef.set({
+          'userId': widget.userId,
+          'method': 'fiat',
+          'network': 'bank',
+          'amount': fiatAmount,
+          'status': 'pending',
+          'source': 'manual',
+          'adminId': adminId,
+          'timestamp': FieldValue.serverTimestamp(),
+        });
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              'USD deposit of \$${fiatAmount.toStringAsFixed(2)} created',
+            ),
+          ),
+        );
+
+        return; // ⭐ STOP — do NOT run crypto logic
+      }
+
+      // ⭐ CRYPTO DEPOSIT — PRICE LOOKUP REQUIRED
       final assetPrice = await fetchLivePrice(symbol);
       if (assetPrice == null || assetPrice <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
