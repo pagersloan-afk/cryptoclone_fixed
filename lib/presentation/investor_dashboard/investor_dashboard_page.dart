@@ -1,6 +1,3 @@
-import 'package:ecommerce_app/presentation/investor_dashboard/screens/wallet/wallet_screen.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/asset_allocation_card.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/portfolio_performance_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,300 +5,168 @@ import 'package:ecommerce_app/presentation/investor_dashboard/bloc/investor_dash
 import 'package:ecommerce_app/presentation/investor_dashboard/bloc/investor_dashboard_state.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/repository/investor_repository.dart';
 
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/sidebar.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/loan_eligibility_card.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/investments_card.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/transactions_card.dart';
-
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/total_invested_card.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/active_investments_card.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/total_returns_card.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/average_yield_card.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/layout/dashboard_shell.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/layout/dashboard_header.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/layout/dashboard_stats_row.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/layout/dashboard_portfolio_row.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/layout/dashboard_activity_row.dart';
 
 class InvestorDashboardPage extends StatelessWidget {
   final String userId;
-
   const InvestorDashboardPage({super.key, required this.userId});
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final isMobile = screenWidth < 900;
+    final isMobile = MediaQuery.of(context).size.width < 900;
 
     return BlocProvider(
       create: (_) => InvestorDashboardCubit(InvestorRepository())..load(userId),
-      child: Scaffold(
-        backgroundColor: const Color(0xFF050A1A),
-
-        drawer: isMobile
-            ? Drawer(
-                child:
-                    BlocBuilder<InvestorDashboardCubit, InvestorDashboardState>(
-                      builder: (context, state) {
-                        if (state is InvestorDashboardLoaded) {
-                          return InvestorSidebar(
-                            onNavigate: (_) {},
-                            user: state.user, // ⭐ FIXED
-                            investor: state.investor,
-                            wallet: state.wallet,
-                          );
-                        }
-                        return const SizedBox();
-                      },
-                    ),
-              )
-            : null,
-
-        body: Row(
-          children: [
-            if (!isMobile)
-              SizedBox(
-                width: 240,
-                child:
-                    BlocBuilder<InvestorDashboardCubit, InvestorDashboardState>(
-                      builder: (context, state) {
-                        if (state is InvestorDashboardLoaded) {
-                          return InvestorSidebar(
-                            onNavigate: (_) {},
-                            user: state.user, // ⭐ FIXED
-                            investor: state.investor,
-                            wallet: state.wallet,
-                          );
-                        }
-                        return const SizedBox();
-                      },
-                    ),
+      child: BlocBuilder<InvestorDashboardCubit, InvestorDashboardState>(
+        builder: (context, state) {
+          if (state is InvestorDashboardLoading) {
+            return const Scaffold(
+              backgroundColor: Color(0xFF050A1A),
+              body: Center(
+                child: CircularProgressIndicator(color: Colors.tealAccent),
               ),
+            );
+          }
 
-            Expanded(
-              child: BlocBuilder<InvestorDashboardCubit, InvestorDashboardState>(
-                builder: (context, state) {
-                  if (state is InvestorDashboardLoading) {
-                    return const Center(
-                      child: CircularProgressIndicator(
-                        color: Colors.tealAccent,
-                      ),
-                    );
-                  }
+          if (state is InvestorDashboardError) {
+            return Scaffold(
+              backgroundColor: const Color(0xFF050A1A),
+              body: Center(
+                child: Text(
+                  state.message,
+                  style: const TextStyle(color: Colors.redAccent),
+                ),
+              ),
+            );
+          }
 
-                  if (state is InvestorDashboardError) {
-                    return Center(
-                      child: Text(
-                        state.message,
-                        style: const TextStyle(color: Colors.redAccent),
-                      ),
-                    );
-                  }
+          if (state is! InvestorDashboardLoaded) {
+            return const Scaffold(
+              backgroundColor: Color(0xFF050A1A),
+              body: SizedBox(),
+            );
+          }
 
-                  if (state is InvestorDashboardLoaded) {
-                    final wallet = state.wallet;
-                    final investor = state.investor;
-                    final user = state.user; // ⭐ NEW
+          final user = state.user;
+          final investor = state.investor;
+          final investments = state.investments;
+          final transactions = state.transactions;
 
-                    return Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1100),
-                        child: SingleChildScrollView(
-                          padding: const EdgeInsets.all(20),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              // HEADER
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Text(
-                                        "Welcome back, ${user["firstName"] ?? ""} 👋", // ⭐ FIXED
-                                        style: TextStyle(
-                                          fontSize: isMobile ? 18 : 24,
-                                          fontWeight: FontWeight.bold,
-                                          color: Colors.white,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      const Text(
-                                        "Here’s your investment overview and opportunities",
-                                        style: TextStyle(
-                                          fontSize: 12,
-                                          color: Colors.white70,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-
-                                  Row(
-                                    children: [
-                                      const Icon(
-                                        Icons.message_outlined,
-                                        color: Colors.white,
-                                        size: 26,
-                                      ),
-                                      const SizedBox(width: 14),
-                                      const Icon(
-                                        Icons.notifications_none,
-                                        color: Colors.white,
-                                        size: 26,
-                                      ),
-                                      const SizedBox(width: 14),
-                                      ElevatedButton(
-                                        onPressed: () {
-                                          Navigator.push(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  const InvestorWalletScreen(),
-                                            ),
-                                          );
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor: Colors.tealAccent,
-                                          foregroundColor: Colors.black,
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 18,
-                                            vertical: 12,
-                                          ),
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              10,
-                                            ),
-                                          ),
-                                        ),
-                                        child: const Text("Deposit Funds"),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 30),
-
-                              // ROW 1 — Four Stat Cards
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: TotalInvestedCard(
-                                      amount:
-                                          (investor["totalInvested"] ?? 0.00)
-                                              .toDouble(),
-                                      growth:
-                                          (investor["investedGrowth"] ?? 0.00)
-                                              .toDouble(),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-
-                                  Expanded(
-                                    child: ActiveInvestmentsCard(
-                                      count:
-                                          (investor["activeInvestments"] ?? 0),
-                                      newCount:
-                                          (investor["newInvestments"] ?? 0),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-
-                                  Expanded(
-                                    child: TotalReturnsCard(
-                                      amount: (investor["totalReturns"] ?? 0.00)
-                                          .toDouble(),
-                                      growth:
-                                          (investor["returnsGrowth"] ?? 0.00)
-                                              .toDouble(),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: AverageYieldCard(
-                                      apy: (investor["averageYield"] ?? 0)
-                                          .toDouble(),
-                                      growth: (investor["yieldGrowth"] ?? 0)
-                                          .toDouble(),
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              const SizedBox(height: 30),
-
-                              // ⭐ ROW 2 — Three Large Cards (GiftPay Style)
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: LoanEligibilityCard(
-                                      investor: investor,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: PortfolioPerformanceCard(
-                                      portfolio:
-                                          investor, // ⭐ FIXED — pass full portfolio map
-                                    ),
-                                  ),
-
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: AssetAllocationCard(
-                                      allocation:
-                                          investor["assetAllocation"] ?? {},
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 30),
-
-                              // ROW 3 — Two Wide Cards
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: InvestmentsCard(
-                                      investments: state.investments,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Expanded(
-                                    child: TransactionsCard(
-                                      transactions: state.transactions,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    );
-                  }
-
-                  return const SizedBox();
-                },
+          return InvestorDashboardShell(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 600),
+              switchInCurve: Curves.easeOutCubic,
+              child: _AnimatedDashboardContent(
+                key: ValueKey(userId),
+                user: user,
+                investor: investor,
+                investments: investments,
+                transactions: transactions,
+                isMobile: isMobile,
               ),
             ),
-          ],
-        ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+/// ------------------------------------------------------------
+/// Animated Dashboard Content (staggered fade + slide)
+/// ------------------------------------------------------------
+class _AnimatedDashboardContent extends StatelessWidget {
+  final Map<String, dynamic> user;
+  final Map<String, dynamic> investor;
+  final List<dynamic> investments;
+  final List<dynamic> transactions;
+  final bool isMobile;
+
+  const _AnimatedDashboardContent({
+    super.key,
+    required this.user,
+    required this.investor,
+    required this.investments,
+    required this.transactions,
+    required this.isMobile,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 700),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, child) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 40 * (1 - value)), // soft slide-up
+            child: child,
+          ),
+        );
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _fadeSlide(
+            delay: 0,
+            child: DashboardHeader(user: user, isMobile: isMobile),
+          ),
+
+          const SizedBox(height: 30),
+
+          _fadeSlide(
+            delay: 100,
+            child: DashboardStatsRow(investor: investor, isMobile: isMobile),
+          ),
+
+          const SizedBox(height: 30),
+
+          _fadeSlide(
+            delay: 200,
+            child: DashboardPortfolioRow(
+              investor: investor,
+              isMobile: isMobile,
+            ),
+          ),
+
+          const SizedBox(height: 30),
+
+          _fadeSlide(
+            delay: 300,
+            child: DashboardActivityRow(
+              investments: investments,
+              transactions: transactions,
+              isMobile: isMobile,
+            ),
+          ),
+        ],
       ),
     );
   }
 
-  BoxDecoration get _luxuryCard => BoxDecoration(
-    gradient: const LinearGradient(
-      colors: [Color(0xFF0A0F29), Color(0xFF0D122F), Color(0xFF0F1536)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ),
-    borderRadius: BorderRadius.circular(18),
-    boxShadow: [
-      BoxShadow(
-        color: Colors.tealAccent.withOpacity(0.22),
-        blurRadius: 32,
-        spreadRadius: 1,
-        offset: const Offset(0, 10),
-      ),
-    ],
-  );
+  /// ------------------------------------------------------------
+  /// Soft staggered fade + slide animation for each section
+  /// ------------------------------------------------------------
+  Widget _fadeSlide({required int delay, required Widget child}) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: Duration(milliseconds: 600 + delay),
+      curve: Curves.easeOutCubic,
+      builder: (context, value, _) {
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 30 * (1 - value)),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
 }

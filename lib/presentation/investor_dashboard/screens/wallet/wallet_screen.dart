@@ -8,7 +8,7 @@ import 'package:ecommerce_app/presentation/investor_dashboard/widgets/wallet_car
 import 'package:intl/intl.dart';
 
 /// ------------------------------------------------------------
-/// GLOBAL SAFE DOUBLE FUNCTION (Fixes all crashes)
+/// SAFE DOUBLE PARSER
 /// ------------------------------------------------------------
 double safeDouble(dynamic value) {
   if (value is num) return value.toDouble();
@@ -17,7 +17,7 @@ double safeDouble(dynamic value) {
 }
 
 /// ------------------------------------------------------------
-/// INVESTOR WALLET SCREEN
+/// INVESTOR WALLET SCREEN (Mobile Responsive)
 /// ------------------------------------------------------------
 class InvestorWalletScreen extends StatelessWidget {
   const InvestorWalletScreen({super.key});
@@ -28,6 +28,7 @@ class InvestorWalletScreen extends StatelessWidget {
 
     if (uid == null) {
       return const Scaffold(
+        backgroundColor: Color(0xFF050A1A),
         body: Center(
           child: Text(
             "User not authenticated",
@@ -37,8 +38,12 @@ class InvestorWalletScreen extends StatelessWidget {
       );
     }
 
+    final screenWidth = MediaQuery.of(context).size.width;
+    final isMobile = screenWidth < 900;
+
     return Scaffold(
       backgroundColor: const Color(0xFF050A1A),
+
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
@@ -68,61 +73,18 @@ class InvestorWalletScreen extends StatelessWidget {
             padding: const EdgeInsets.all(20),
             child: Center(
               child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 900),
+                constraints: BoxConstraints(
+                  maxWidth: isMobile ? double.infinity : 900,
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    WalletCard(wallet: wallet),
-
-                    const SizedBox(height: 30),
-
-                    Row(
-                      children: [
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () {
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                builder: (_) => const DepositSheet(),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.tealAccent,
-                              foregroundColor: Colors.black,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Text("Deposit Crypto"),
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: ElevatedButton(
-                            onPressed: () {
-                              showModalBottomSheet(
-                                context: context,
-                                isScrollControlled: true,
-                                backgroundColor: Colors.transparent,
-                                builder: (_) =>
-                                    const InvestorFiatDepositSheet(),
-                              );
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blueAccent,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(vertical: 14),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            child: const Text("Deposit USD"),
-                          ),
-                        ),
-                      ],
+                    /// ------------------------------------------------------------
+                    /// WALLET CARD (now contains the ONLY deposit button)
+                    /// ------------------------------------------------------------
+                    WalletCard(
+                      wallet: wallet,
+                      onDepositTap: () => _showDepositOptions(context),
                     ),
 
                     const SizedBox(height: 40),
@@ -137,12 +99,90 @@ class InvestorWalletScreen extends StatelessWidget {
       ),
     );
   }
+
+  /// ------------------------------------------------------------
+  /// DEPOSIT OPTIONS MODAL (Crypto / USD)
+  /// ------------------------------------------------------------
+  void _showDepositOptions(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) {
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: const BoxDecoration(
+            color: Color(0xFF0A1228),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                "Choose Deposit Method",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+
+              const SizedBox(height: 20),
+
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => const DepositSheet(),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.tealAccent,
+                  foregroundColor: Colors.black,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text("Deposit Crypto"),
+              ),
+
+              const SizedBox(height: 16),
+
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.pop(context);
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (_) => const InvestorFiatDepositSheet(),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.blueAccent,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text("Deposit USD"),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
 /// ------------------------------------------------------------
 /// DEPOSIT HISTORY
 /// ------------------------------------------------------------
-///
 final NumberFormat currencyFormatter = NumberFormat.currency(
   symbol: '\$',
   decimalDigits: 2,
@@ -258,7 +298,6 @@ class _InvestorDepositHistory extends StatelessWidget {
                           const SizedBox(height: 6),
                           Text(
                             currencyFormatter.format(amount),
-
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 16,

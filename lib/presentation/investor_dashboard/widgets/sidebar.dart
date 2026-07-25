@@ -1,9 +1,12 @@
+// lib\presentation\investor_dashboard\widgets\sidebar.dart
+import 'package:ecommerce_app/common/helper/navigator/app_navigator.dart';
+import 'package:ecommerce_app/presentation/auth/pages/signin.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 class InvestorSidebar extends StatefulWidget {
   final Function(String route) onNavigate;
 
-  // ⭐ NEW — Firestore data passed from dashboard
   final Map<String, dynamic> user; // Users collection
   final Map<String, dynamic> investor; // Investors collection
   final Map<String, dynamic> wallet; // Wallets collection
@@ -41,7 +44,6 @@ class _InvestorSidebarState extends State<InvestorSidebar> {
           ),
         ],
       ),
-
       child: ScrollConfiguration(
         behavior: _NoGlowBehavior(),
         child: SingleChildScrollView(
@@ -49,9 +51,9 @@ class _InvestorSidebarState extends State<InvestorSidebar> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _brandHeader(),
-
               const SizedBox(height: 30),
 
+              // Menu container
               Container(
                 margin: const EdgeInsets.symmetric(horizontal: 20),
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -75,21 +77,21 @@ class _InvestorSidebarState extends State<InvestorSidebar> {
                     _menuItem(Icons.swap_horiz, "Transactions", "transactions"),
                     _menuItem(Icons.analytics, "Analytics", "analytics"),
                     _menuItem(Icons.support_agent, "Support", "support"),
-
                     const SizedBox(height: 20),
-
                     _menuItem(Icons.settings, "Settings", "settings"),
+
+                    const Divider(color: Colors.white24, height: 30),
+
+                    // ⭐ Logout item
+                    _logoutItem(),
                   ],
                 ),
               ),
 
               const SizedBox(height: 30),
-
-              _profileCard(), // ⭐ Firestore-powered profile
+              _profileCard(),
               const SizedBox(height: 20),
-
-              _portfolioValueCard(), // ⭐ Firestore-powered portfolio value
-
+              _portfolioValueCard(),
               const SizedBox(height: 30),
             ],
           ),
@@ -178,6 +180,66 @@ class _InvestorSidebarState extends State<InvestorSidebar> {
           ),
         );
       },
+    );
+  }
+
+  // ⭐ LOGOUT ITEM WITH CONFIRMATION
+  Widget _logoutItem() {
+    return InkWell(
+      onTap: () async {
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: const Color(0xFF0A0F29),
+            title: const Text(
+              "Confirm Logout",
+              style: TextStyle(color: Colors.white),
+            ),
+            content: const Text(
+              "Are you sure you want to log out?",
+              style: TextStyle(color: Colors.white70),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                child: const Text(
+                  "Cancel",
+                  style: TextStyle(color: Colors.white),
+                ),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.redAccent,
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text("Logout"),
+              ),
+            ],
+          ),
+        );
+
+        if (confirm == true) {
+          await FirebaseAuth.instance.signOut();
+          AppNavigator.pushAndRemove(context, const SigninPage());
+        }
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 20),
+        child: Row(
+          children: const [
+            Icon(Icons.logout, color: Colors.redAccent, size: 22),
+            SizedBox(width: 16),
+            Text(
+              "Logout",
+              style: TextStyle(
+                color: Colors.redAccent,
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

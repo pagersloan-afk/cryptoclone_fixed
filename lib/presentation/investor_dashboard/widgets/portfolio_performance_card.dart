@@ -13,7 +13,51 @@ class PortfolioPerformanceCard extends StatelessWidget {
 
     final totalValue = (portfolio["total"] ?? 0).toDouble();
     final totalGrowth = (portfolio["totalGrowth"] ?? 0).toDouble();
-    final returns = (portfolio["returns"] ?? 0).toDouble();
+
+    /// ------------------------------------------------------------
+    /// EXPECTED STRUCTURE:
+    /// portfolio["history"] = [
+    ///   { "date": "2024-07-01", "value": 1.0 },
+    ///   { "date": "2024-07-08", "value": 1.4 },
+    ///   ...
+    /// ]
+    /// ------------------------------------------------------------
+    final List<dynamic> history = portfolio["history"] ?? [];
+
+    /// If no history exists, fallback to 5 dummy points
+    final List<FlSpot> spots = [];
+    final List<String> labels = [];
+
+    if (history.isNotEmpty) {
+      for (int i = 0; i < history.length; i++) {
+        final item = history[i];
+
+        // Parse date
+        DateTime? dt;
+        try {
+          dt = DateTime.parse(item["date"]);
+        } catch (_) {
+          dt = DateTime.now();
+        }
+
+        // Format date label
+        labels.add(DateFormat("MMM d").format(dt));
+
+        // Parse value
+        final value = (item["value"] ?? 0).toDouble();
+
+        spots.add(FlSpot(i.toDouble(), value));
+      }
+    } else {
+      // Fallback (but still meaningful)
+      final now = DateTime.now();
+      for (int i = 0; i < 5; i++) {
+        labels.add(DateFormat("MMM d").format(now.add(Duration(days: i * 7))));
+        spots.add(FlSpot(i.toDouble(), 1 + (i * 0.3)));
+      }
+    }
+
+    final maxX = (labels.length - 1).toDouble();
 
     return Container(
       height: 300,
@@ -39,7 +83,6 @@ class PortfolioPerformanceCard extends StatelessWidget {
 
           const SizedBox(height: 10),
 
-          // ⭐ Correct total growth from repository
           Text(
             "+${totalGrowth.toStringAsFixed(2)}% Total Growth",
             style: const TextStyle(fontSize: 12, color: Colors.greenAccent),
@@ -47,22 +90,21 @@ class PortfolioPerformanceCard extends StatelessWidget {
 
           const SizedBox(height: 20),
 
-          // ⭐ Your upgraded chart stays the same
           SizedBox(
             height: 160,
             child: LineChart(
               LineChartData(
                 minX: 0,
-                maxX: 4,
+                maxX: maxX,
                 minY: 0,
-                maxY: 3,
+                maxY: _calculateMaxY(spots),
                 lineTouchData: LineTouchData(
                   enabled: true,
                   touchTooltipData: LineTouchTooltipData(
                     getTooltipItems: (spots) {
                       return spots.map((spot) {
                         return LineTooltipItem(
-                          "Day ${spot.x.toInt() + 1}\n${spot.y.toStringAsFixed(2)}",
+                          "${labels[spot.x.toInt()]}\n${spot.y.toStringAsFixed(2)}",
                           const TextStyle(
                             color: Colors.tealAccent,
                             fontWeight: FontWeight.bold,
@@ -89,15 +131,12 @@ class PortfolioPerformanceCard extends StatelessWidget {
                       showTitles: true,
                       interval: 1,
                       getTitlesWidget: (value, meta) {
-                        final labels = [
-                          "May 1",
-                          "May 8",
-                          "May 15",
-                          "May 22",
-                          "May 29",
-                        ];
+                        final index = value.toInt();
+                        if (index < 0 || index >= labels.length) {
+                          return const SizedBox.shrink();
+                        }
                         return Text(
-                          labels[value.toInt()],
+                          labels[index],
                           style: const TextStyle(
                             color: Colors.white54,
                             fontSize: 10,
@@ -134,13 +173,7 @@ class PortfolioPerformanceCard extends StatelessWidget {
                         end: Alignment.bottomCenter,
                       ),
                     ),
-                    spots: const [
-                      FlSpot(0, 1),
-                      FlSpot(1, 1.4),
-                      FlSpot(2, 1.2),
-                      FlSpot(3, 1.8),
-                      FlSpot(4, 2.4),
-                    ],
+                    spots: spots,
                   ),
                 ],
               ),
@@ -152,7 +185,6 @@ class PortfolioPerformanceCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              // ⭐ Correct total portfolio value
               Text(
                 currency.format(totalValue),
                 style: const TextStyle(
@@ -184,6 +216,14 @@ class PortfolioPerformanceCard extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  double _calculateMaxY(List<FlSpot> spots) {
+    double max = 0;
+    for (final s in spots) {
+      if (s.y > max) max = s.y;
+    }
+    return max + 0.5;
   }
 
   BoxDecoration _luxuryCard() {

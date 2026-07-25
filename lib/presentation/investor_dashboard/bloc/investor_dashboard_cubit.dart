@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../repository/investor_repository.dart';
 import '../repository/investor_portfolio_repository.dart';
@@ -14,13 +13,8 @@ class InvestorDashboardCubit extends Cubit<InvestorDashboardState> {
     emit(InvestorDashboardLoading());
 
     try {
-      // ⭐ Fetch Users collection
-      final userDoc = await FirebaseFirestore.instance
-          .collection("Users")
-          .doc(uid)
-          .get();
-
-      final user = userDoc.data() ?? {};
+      // ⭐ Fetch Users collection (with uid injected)
+      final user = await repo.fetchUser(uid);
 
       // ⭐ Fetch Investors collection (basic metrics)
       final investorBase = await repo.fetchInvestor(uid);
@@ -38,11 +32,8 @@ class InvestorDashboardCubit extends Cubit<InvestorDashboardState> {
       final portfolioRepo = InvestorPortfolioRepository();
       final portfolio = await portfolioRepo.load(uid);
 
-      // ⭐ MERGE portfolio totals into investor map
-      final investor = {
-        ...investorBase,
-        ...portfolio, // ⭐ inject correct totals
-      };
+      // ⭐ Merge portfolio totals into investor map
+      final investor = {...investorBase, ...portfolio};
 
       // ⭐ Emit fully populated state
       emit(

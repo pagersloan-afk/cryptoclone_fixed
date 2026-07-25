@@ -70,7 +70,7 @@ class LoanEligibilityCard extends StatelessWidget {
           Text(
             "Eligible Amount: ${currency.format(eligibleAmount)}",
             style: const TextStyle(
-              fontSize: 18,
+              fontSize: 16,
               color: Colors.white,
               fontWeight: FontWeight.w600,
             ),

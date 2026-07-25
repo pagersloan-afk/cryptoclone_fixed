@@ -4,7 +4,14 @@ import 'package:intl/intl.dart';
 class WalletCard extends StatelessWidget {
   final Map<String, dynamic> wallet;
 
-  const WalletCard({super.key, required this.wallet});
+  /// NEW: callback for deposit button
+  final VoidCallback onDepositTap;
+
+  const WalletCard({
+    super.key,
+    required this.wallet,
+    required this.onDepositTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +34,9 @@ class WalletCard extends StatelessWidget {
               color: Colors.white,
             ),
           ),
+
           const SizedBox(height: 16),
+
           Text(
             "Available: ${currency.format(available)}",
             style: const TextStyle(
@@ -36,16 +45,23 @@ class WalletCard extends StatelessWidget {
               fontWeight: FontWeight.bold,
             ),
           ),
+
           const SizedBox(height: 6),
+
           Text(
             "Locked: ${currency.format(locked)}",
             style: const TextStyle(fontSize: 16, color: Colors.white70),
           ),
+
           const SizedBox(height: 20),
+
           Row(
             children: [
+              /// ------------------------------------------------------------
+              /// UPDATED: Deposit button now triggers deposit options modal
+              /// ------------------------------------------------------------
               ElevatedButton(
-                onPressed: () {},
+                onPressed: onDepositTap,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Colors.tealAccent,
                   foregroundColor: Colors.black,
@@ -56,7 +72,10 @@ class WalletCard extends StatelessWidget {
                 ),
                 child: const Text("Deposit"),
               ),
+
               const SizedBox(width: 12),
+
+              /// Withdraw button unchanged
               OutlinedButton(
                 onPressed: () {},
                 style: OutlinedButton.styleFrom(

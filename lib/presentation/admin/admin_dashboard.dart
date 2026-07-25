@@ -395,9 +395,10 @@ class _EditUserPageState extends State<EditUserPage> {
     }
 
     try {
-      // ⭐ FIAT USD DEPOSIT — NO PRICE LOOKUP
+      final adminId = FirebaseFirestore.instance.app.options.projectId;
+
+      // ⭐ FIAT USD DEPOSIT — AUTO APPROVE + CREDIT
       if (symbol == 'usd') {
-        final adminId = FirebaseFirestore.instance.app.options.projectId;
         final depositRef = FirebaseFirestore.instance
             .collection('deposits')
             .doc();
@@ -407,24 +408,32 @@ class _EditUserPageState extends State<EditUserPage> {
           'method': 'fiat',
           'network': 'bank',
           'amount': fiatAmount,
-          'status': 'pending',
+          'status': 'approved', // auto‑approved
           'source': 'manual',
           'adminId': adminId,
           'timestamp': FieldValue.serverTimestamp(),
         });
 
+        // Auto‑credit wallet balance
+        await FirebaseFirestore.instance
+            .collection('Users')
+            .doc(widget.userId)
+            .update({
+              'accountBalance': FieldValue.increment(fiatAmount),
+              'updatedAt': FieldValue.serverTimestamp(),
+            });
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'USD deposit of \$${fiatAmount.toStringAsFixed(2)} created',
+              'USD deposit of \$${fiatAmount.toStringAsFixed(2)} credited and approved',
             ),
           ),
         );
-
-        return; // ⭐ STOP — do NOT run crypto logic
+        return;
       }
 
-      // ⭐ CRYPTO DEPOSIT — PRICE LOOKUP REQUIRED
+      // ⭐ CRYPTO DEPOSIT — AUTO APPROVE + CREDIT
       final assetPrice = await fetchLivePrice(symbol);
       if (assetPrice == null || assetPrice <= 0) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -435,23 +444,25 @@ class _EditUserPageState extends State<EditUserPage> {
 
       final assetAmount = fiatAmount / assetPrice;
 
-      final adminId = FirebaseFirestore.instance.app.options.projectId;
       final depositRef = FirebaseFirestore.instance
           .collection('deposits')
           .doc();
 
       await depositRef.set({
         'userId': widget.userId,
-        'symbol': symbol,
-        'amount': assetAmount,
-        'fiatValue': fiatAmount,
+        'method': 'crypto',
+        'network': symbol.toUpperCase(),
+        'amount': fiatAmount,
+        'assetAmount': assetAmount,
+        'assetType': symbol.toUpperCase(),
         'priceAtDeposit': assetPrice,
-        'status': 'confirmed',
+        'status': 'approved', // ⭐ FIXED — auto‑approved
         'source': 'manual',
         'adminId': adminId,
         'timestamp': FieldValue.serverTimestamp(),
       });
 
+      // Update holdings immediately
       await FirebaseFirestore.instance
           .collection('Users')
           .doc(widget.userId)
@@ -463,12 +474,19 @@ class _EditUserPageState extends State<EditUserPage> {
             'updatedAt': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
 
-      await updateWalletBalanceFromPortfolio();
+      // Auto‑credit wallet balance
+      await FirebaseFirestore.instance
+          .collection('Users')
+          .doc(widget.userId)
+          .update({
+            'accountBalance': FieldValue.increment(fiatAmount),
+            'updatedAt': FieldValue.serverTimestamp(),
+          });
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Deposited \$${fiatAmount.toStringAsFixed(2)} worth of $symbol',
+            'Crypto deposit of \$${fiatAmount.toStringAsFixed(2)} in $symbol credited and approved',
           ),
         ),
       );
