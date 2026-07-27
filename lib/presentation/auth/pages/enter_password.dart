@@ -7,7 +7,7 @@ import 'package:ecommerce_app/data/auth/models/user_signin_req.dart';
 import 'package:ecommerce_app/domain/auth/usecases/signin.dart';
 import 'package:ecommerce_app/presentation/auth/pages/forgot_password.dart';
 import 'package:ecommerce_app/presentation/home/pages/home.dart';
-import 'package:ecommerce_app/presentation/admin/admin_dashboard.dart'; // ✅ Add this import
+import 'package:ecommerce_app/presentation/admin/screens/admin_dashboard.dart'; // ✅ Add this import
 
 import 'package:ecommerce_app/widgets/success_dialog.dart';
 import 'package:flutter/gestures.dart';

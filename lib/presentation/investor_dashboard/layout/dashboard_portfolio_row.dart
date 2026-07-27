@@ -1,5 +1,5 @@
+import 'package:ecommerce_app/presentation/investor_dashboard/screens/loan/loan_status_controller.dart';
 import 'package:flutter/material.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/widgets/loan_eligibility_card.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/widgets/portfolio_performance_card.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/widgets/asset_allocation_card.dart';
 
@@ -18,7 +18,7 @@ class DashboardPortfolioRow extends StatelessWidget {
     if (isMobile) {
       return Column(
         children: [
-          LoanEligibilityCard(investor: investor),
+          LoanStatusController(investor: investor),
           const SizedBox(height: 16),
           PortfolioPerformanceCard(portfolio: investor),
           const SizedBox(height: 16),
@@ -29,7 +29,7 @@ class DashboardPortfolioRow extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(child: LoanEligibilityCard(investor: investor)),
+        Expanded(child: LoanStatusController(investor: investor)),
         const SizedBox(width: 16),
         Expanded(child: PortfolioPerformanceCard(portfolio: investor)),
         const SizedBox(width: 16),

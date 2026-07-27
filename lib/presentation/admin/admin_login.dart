@@ -1,5 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
-import 'package:ecommerce_app/presentation/admin/admin_dashboard.dart';
+import 'package:ecommerce_app/presentation/admin/screens/admin_dashboard.dart';
 import 'package:flutter/material.dart';
 
 class AdminLoginPage extends StatefulWidget {

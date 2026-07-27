@@ -4,7 +4,7 @@ import 'package:ecommerce_app/common/widgets/button/basic_app_button.dart';
 import 'package:ecommerce_app/data/auth/models/user_signin_req.dart';
 import 'package:ecommerce_app/presentation/auth/pages/enter_password.dart';
 import 'package:ecommerce_app/presentation/auth/pages/signup.dart';
-import 'package:ecommerce_app/presentation/admin/admin_dashboard.dart'; // ✅ Add your admin screen import
+import 'package:ecommerce_app/presentation/admin/screens/admin_dashboard.dart'; // ✅ Add your admin screen import
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';

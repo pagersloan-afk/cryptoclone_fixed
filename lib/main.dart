@@ -36,7 +36,7 @@ import 'presentation/auth/pages/signin.dart';
 import 'presentation/auth/pages/signup.dart';
 import 'presentation/home/pages/home.dart';
 import 'presentation/admin/admin_login.dart';
-import 'presentation/admin/admin_dashboard.dart';
+import 'presentation/admin/screens/admin_dashboard.dart';
 import 'presentation/wallet/pages/unified_activity_screen.dart';
 import 'screen/welcome_screen.dart';
 

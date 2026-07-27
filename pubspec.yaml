@@ -43,6 +43,8 @@ dependencies:
   url_strategy: ^0.2.0
   flutter_widget_from_html: ^0.14.6
   supabase_flutter: ^2.0.0
+ 
+
 
   
 
