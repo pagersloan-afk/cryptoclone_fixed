@@ -23,8 +23,12 @@ class LoanStartedCard extends StatelessWidget {
     final double totalInterest = (loan['totalInterest'] ?? 0).toDouble();
     final double totalPaid = (loan['totalPaid'] ?? 0).toDouble();
     final double remainingBalance = (loan['remainingBalance'] ?? 0).toDouble();
-    final int termMonths = (loan['termMonths'] ?? 0).toInt();
-    final double apy = (loan['apy'] ?? 0).toDouble();
+
+    final int termMonths =
+        (loan['approvedTermMonths'] ?? loan['termMonths'] ?? 0).toInt();
+    final double apy = (loan['approvedApy'] ?? loan['apy'] ?? 0).toDouble();
+    final String repaymentType =
+        (loan['approvedRepaymentType'] ?? loan['requestedRepaymentType'] ?? '');
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -66,6 +70,11 @@ class LoanStartedCard extends StatelessWidget {
           ),
           Text(
             "APY: ${apy.toStringAsFixed(2)}%",
+            style: const TextStyle(fontSize: 13, color: Colors.white70),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            "Repayment Type: $repaymentType",
             style: const TextStyle(fontSize: 13, color: Colors.white70),
           ),
           const SizedBox(height: 12),

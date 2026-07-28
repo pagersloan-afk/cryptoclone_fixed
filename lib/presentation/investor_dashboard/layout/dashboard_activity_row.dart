@@ -6,12 +6,14 @@ class DashboardActivityRow extends StatelessWidget {
   final List<dynamic> investments;
   final List<dynamic> transactions;
   final bool isMobile;
+  final Map<String, dynamic> investor; // ⭐ ADD THIS
 
   const DashboardActivityRow({
     super.key,
     required this.investments,
     required this.transactions,
     required this.isMobile,
+    required this.investor, // ⭐ ADD THIS
   });
 
   @override
@@ -23,7 +25,10 @@ class DashboardActivityRow extends StatelessWidget {
     if (isMobile) {
       return Column(
         children: [
-          InvestmentsCard(investments: investmentsTyped),
+          InvestmentsCard(
+            investments: investmentsTyped,
+            investorId: investor["uid"], // ⭐ PASS INVESTOR ID
+          ),
           const SizedBox(height: 16),
           TransactionsCard(transactions: transactionsTyped),
         ],
@@ -32,7 +37,12 @@ class DashboardActivityRow extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(child: InvestmentsCard(investments: investmentsTyped)),
+        Expanded(
+          child: InvestmentsCard(
+            investments: investmentsTyped,
+            investorId: investor["uid"], // ⭐ PASS INVESTOR ID
+          ),
+        ),
         const SizedBox(width: 16),
         Expanded(child: TransactionsCard(transactions: transactionsTyped)),
       ],

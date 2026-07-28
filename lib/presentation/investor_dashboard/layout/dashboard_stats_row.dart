@@ -7,15 +7,22 @@ import 'package:ecommerce_app/presentation/investor_dashboard/widgets/average_yi
 class DashboardStatsRow extends StatelessWidget {
   final Map<String, dynamic> investor;
   final bool isMobile;
+  final List<dynamic> investments; // ⭐ ADDED
 
   const DashboardStatsRow({
     super.key,
     required this.investor,
     required this.isMobile,
+    required this.investments, // ⭐ ADDED
   });
 
   @override
   Widget build(BuildContext context) {
+    // ⭐ Compute active investments from REAL Firestore data
+    final activeCount = investments
+        .where((inv) => (inv["status"] ?? "active") == "active")
+        .length;
+
     if (isMobile) {
       return Column(
         children: [
@@ -25,7 +32,7 @@ class DashboardStatsRow extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           ActiveInvestmentsCard(
-            count: (investor["activeInvestments"] ?? 0),
+            count: activeCount, // ⭐ FIXED
             newCount: (investor["newInvestments"] ?? 0),
           ),
           const SizedBox(height: 16),
@@ -53,7 +60,7 @@ class DashboardStatsRow extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(
           child: ActiveInvestmentsCard(
-            count: (investor["activeInvestments"] ?? 0),
+            count: activeCount, // ⭐ FIXED
             newCount: (investor["newInvestments"] ?? 0),
           ),
         ),

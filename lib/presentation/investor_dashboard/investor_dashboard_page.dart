@@ -122,7 +122,11 @@ class _AnimatedDashboardContent extends StatelessWidget {
 
           _fadeSlide(
             delay: 100,
-            child: DashboardStatsRow(investor: investor, isMobile: isMobile),
+            child: DashboardStatsRow(
+              investor: investor,
+              isMobile: isMobile,
+              investments: investments, // ⭐ REQUIRED
+            ),
           ),
 
           const SizedBox(height: 30),
@@ -143,6 +147,7 @@ class _AnimatedDashboardContent extends StatelessWidget {
               investments: investments,
               transactions: transactions,
               isMobile: isMobile,
+              investor: investor, // ⭐ REQUIRED FIX
             ),
           ),
         ],

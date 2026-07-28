@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/presentation/investor_dashboard/investor_dashboard_page.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/screens/investments/investment_overview_screen.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/loan/loan_eligibility_details/loan_eligibility_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -41,6 +42,7 @@ class InvestorSidebarWrapper extends StatelessWidget {
                   ),
                 );
                 break;
+
               case "portfolio":
                 Navigator.push(
                   context,
@@ -50,6 +52,7 @@ class InvestorSidebarWrapper extends StatelessWidget {
                   ),
                 );
                 break;
+
               case "loan":
                 Navigator.push(
                   context,
@@ -59,41 +62,24 @@ class InvestorSidebarWrapper extends StatelessWidget {
                   ),
                 );
                 break;
-              case "settings":
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                );
-                break;
-              case "support":
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SupportScreen()),
-                );
-                break;
-              case "analytics":
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const AnalyticsScreen()),
-                );
-                break;
-              case "transactions":
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const TransactionsScreen()),
-                );
-                break;
-              case "returns":
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const ReturnsScreen()),
-                );
-                break;
+
               case "investments":
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const InvestmentsScreen()),
+                  MaterialPageRoute(
+                    builder: (_) =>
+                        InvestmentOverviewScreen(investorId: state.user["uid"]),
+                  ),
                 );
+                break;
+
+              // ⭐ DISABLED ROUTES — DO NOTHING
+              case "returns":
+              case "transactions":
+              case "analytics":
+              case "support":
+              case "settings":
+                // Do nothing for now
                 break;
             }
           },

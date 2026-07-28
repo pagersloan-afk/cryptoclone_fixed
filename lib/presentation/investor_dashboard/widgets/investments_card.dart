@@ -1,14 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import '../screens/investments/investments_screen.dart';
 
 class InvestmentsCard extends StatelessWidget {
   final List<Map<String, dynamic>> investments;
+  final String investorId; // ⭐ REQUIRED
 
-  const InvestmentsCard({super.key, required this.investments});
+  const InvestmentsCard({
+    super.key,
+    required this.investments,
+    required this.investorId, // ⭐ REQUIRED
+  });
 
   @override
   Widget build(BuildContext context) {
     final currency = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
+
+    // ⭐ Limit to 10 investments
+    final limitedInvestments = investments.take(10).toList();
 
     return Container(
       padding: const EdgeInsets.all(24),
@@ -16,22 +25,49 @@ class InvestmentsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            "Active Investments",
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
-            ),
+          // ⭐ Header Row with ALWAYS VISIBLE "View All"
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                "Active Investments",
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                ),
+              ),
+
+              TextButton(
+                onPressed: () {
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => InvestmentsScreen(investorId: investorId),
+                    ),
+                  );
+                },
+                child: const Text(
+                  "View All",
+                  style: TextStyle(
+                    color: Colors.tealAccent,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
+
           const SizedBox(height: 16),
-          if (investments.isEmpty)
+
+          if (limitedInvestments.isEmpty)
             const Text(
               "No active investments yet.",
               style: TextStyle(color: Colors.white54),
             )
           else
-            ...investments.map((inv) {
+            ...limitedInvestments.map((inv) {
               final name = inv["name"] ?? "Unnamed";
               final amount = (inv["amount"] ?? 0).toDouble();
               final status = inv["status"] ?? "unknown";

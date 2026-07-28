@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/presentation/investor_dashboard/investor_dashboard_page.dart';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:intl/intl.dart';
@@ -17,14 +18,29 @@ class InvestmentsScreen extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFF050A1A),
+
+      // ⭐ BACK BUTTON ADDED HERE
       appBar: AppBar(
         backgroundColor: const Color(0xFF050A1A),
         elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios, color: Colors.white),
+          onPressed: () {
+            Navigator.pushReplacement(
+              context,
+              MaterialPageRoute(
+                builder: (_) => InvestorDashboardPage(userId: investorId),
+              ),
+            );
+          },
+        ),
+
         title: const Text(
           "Your Investments",
           style: TextStyle(color: Colors.white),
         ),
       ),
+
       body: StreamBuilder<QuerySnapshot>(
         stream: FirebaseFirestore.instance
             .collection("Investments")
