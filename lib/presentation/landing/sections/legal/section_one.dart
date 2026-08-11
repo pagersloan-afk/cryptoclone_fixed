@@ -14,14 +14,14 @@ class SecurityMarquee extends StatelessWidget {
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(8),
-            child: Image.network(
-              "https://www17.wellsfargomedia.com/assets/images/contextual/responsive/marquee-ctr/Core4_SecCook_MarqCent_v3_1700x600.png",
+            child: Image.asset(
+              "assets/images/security-marquee.png", // ⭐ LOCAL IMAGE
               fit: BoxFit.cover,
               width: double.infinity,
             ),
           ),
           Positioned(
-            bottom: -40,
+            bottom: -1,
             left: 0,
             right: 0,
             child: Center(

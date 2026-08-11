@@ -61,7 +61,7 @@ class FundHighlightsSection extends StatelessWidget {
                           iconPath: "assets/icons/low-entry.png",
                           title: "Low Entry Barrier",
                           description:
-                              "Start investing with as little as ₦500,000 and enjoy premium returns.",
+                              "Start investing with as little as \$500 and enjoy premium returns.",
                         ),
                       ],
                     )
@@ -92,7 +92,7 @@ class FundHighlightsSection extends StatelessWidget {
                           iconPath: "assets/icons/low-entry.png",
                           title: "Low Entry Barrier",
                           description:
-                              "Start investing with as little as ₦500,000 and enjoy premium returns.",
+                              "Start investing with as little as \$500 and enjoy premium returns.",
                         ),
                       ],
                     );

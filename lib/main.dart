@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/presentation/auth/signup/signup_page.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/investor_portfolio_screen.dart';
 import 'package:ecommerce_app/presentation/landing/screen/about.dart';
 import 'package:ecommerce_app/presentation/landing/screen/auto_loans.dart';
@@ -12,6 +13,7 @@ import 'package:ecommerce_app/presentation/landing/screen/fix_and_flip.dart';
 import 'package:ecommerce_app/presentation/landing/screen/home_loans.dart';
 import 'package:ecommerce_app/presentation/landing/screen/index.dart';
 import 'package:ecommerce_app/presentation/landing/screen/investing.dart';
+import 'package:ecommerce_app/presentation/landing/screen/investor_benefits.dart';
 import 'package:ecommerce_app/presentation/landing/screen/legal.dart';
 import 'package:ecommerce_app/presentation/landing/screen/loan_form.dart';
 import 'package:ecommerce_app/presentation/landing/screen/mutual_fund.dart';
@@ -33,7 +35,6 @@ import 'package:flutter/foundation.dart' show kIsWeb;
 import 'presentation/splash/bloc/splash_cubit.dart';
 import 'presentation/splash/pages/splash.dart';
 import 'presentation/auth/pages/signin.dart';
-import 'presentation/auth/pages/signup.dart';
 import 'presentation/home/pages/home.dart';
 import 'presentation/admin/admin_login.dart';
 import 'presentation/admin/screens/admin_dashboard.dart';
@@ -46,14 +47,24 @@ import 'package:url_strategy/url_strategy.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'firebase_options.dart';
 
+// ⭐ Supabase
+import 'package:supabase_flutter/supabase_flutter.dart';
+
 // ⭐ GetIt DI
 import 'service_locator.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
-  // ⭐ Initialize Firebase FIRST (fixes JavaScriptObject error)
+  // ⭐ Initialize Firebase FIRST
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+
+  // ⭐ Initialize Supabase BEFORE runApp()
+  await Supabase.initialize(
+    url: 'https://rghklmwxkxzznndiefgs.supabase.co',
+    anonKey:
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJnaGtsbXd4a3h6em5uZGllZmdzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NDIyNjYsImV4cCI6MjEwMjAxODI2Nn0.Mq7Rue-PwrEhx4XXEybFClTNcIJy-32oQCJEMNT2Bks',
+  );
 
   // ⭐ Initialize GetIt BEFORE runApp()
   await initializeDependencies();
@@ -75,15 +86,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // ⭐ Fix "/" route on web
     String initialRoute;
+
     if (kIsWeb) {
-      final path = Uri.base.path; // "/", "/apply", "/signin", etc.
-      if (path == '/' || path.isEmpty) {
-        initialRoute = '/landing';
-      } else {
-        initialRoute = path;
-      }
+      final path = Uri.base.path;
+      initialRoute = (path == '/' || path.isEmpty) ? '/landing' : path;
     } else {
       initialRoute = '/landing';
     }
@@ -119,7 +126,6 @@ class MyApp extends StatelessWidget {
 
         initialRoute: initialRoute,
 
-        // ⭐ Splash for mobile only
         onGenerateRoute: (settings) {
           if (!kIsWeb && settings.name == '/landing') {
             return MaterialPageRoute(builder: (_) => const SplashScreen());
@@ -157,6 +163,7 @@ class MyApp extends StatelessWidget {
           '/auto-loans': (_) => const AutoLoansPage(),
           '/commercial': (_) => const CommercialPage(),
           '/contact': (_) => const ContactPage(),
+          '/investor-benefits': (_) => const InvestorBenefitsPage(),
 
           '/apply': (_) => const LoanApplicationPortal(),
 

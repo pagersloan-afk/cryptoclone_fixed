@@ -1,5 +1,6 @@
 import 'package:ecommerce_app/presentation/investor_dashboard/investor_dashboard_page.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/investments/investment_overview_screen.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/screens/investor_benefit/investor_beneifts_page.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/loan/loan_eligibility_details/loan_eligibility_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -9,7 +10,7 @@ import 'package:ecommerce_app/presentation/investor_dashboard/bloc/investor_dash
 
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/wallet/wallet_screen.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/investor_portfolio_screen.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/screens/stub_screens.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/screens/kyc/investor_kyc_center.dart';
 
 import 'package:ecommerce_app/presentation/investor_dashboard/widgets/sidebar.dart';
 
@@ -30,6 +31,8 @@ class MobileDrawer extends StatelessWidget {
             user: state.user,
             investor: state.investor,
             wallet: state.wallet,
+
+            // ⭐ Mobile navigation handler
             onNavigate: (route) {
               Navigator.pop(context); // close drawer
 
@@ -86,13 +89,33 @@ class MobileDrawer extends StatelessWidget {
                   );
                   break;
 
-                // ⭐ DISABLED ROUTES — DO NOTHING
+                // ⭐ NEW — KYC Center (mobile)
+                case "kyc":
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          InvestorKycCenter(investor: state.investor),
+                    ),
+                  );
+                  break;
+
+                // ⭐ Investor Benefits
+                case "benefits":
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => const InvestorBenefitsMemberPage(),
+                    ),
+                  );
+                  break;
+
+                // ⭐ Disabled routes
                 case "returns":
                 case "transactions":
                 case "analytics":
                 case "support":
                 case "settings":
-                  // Do nothing for now
                   break;
               }
             },

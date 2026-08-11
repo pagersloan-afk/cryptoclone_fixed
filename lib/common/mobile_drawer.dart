@@ -36,8 +36,14 @@ class MobileDrawer extends StatelessWidget {
             '/corporate-banking',
             currentRoute,
           ),
+          _navItem(
+            context,
+            'Investor Benefits',
+            '/investor-benefits',
+            currentRoute,
+          ), // ⭐ NEW
           _navItem(context, 'About IGEG', '/about', currentRoute),
-          _navItem(context, 'Press & Media', '/press', currentRoute),
+          _navItem(context, 'Press & Media', '/', currentRoute),
 
           const Divider(height: 30),
 

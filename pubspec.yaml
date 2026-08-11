@@ -41,11 +41,14 @@ dependencies:
   webview_flutter_web: ^0.2.2+4
   web: ^1.1.1
   url_strategy: ^0.2.0
-  flutter_widget_from_html: ^0.14.6
   supabase_flutter: ^2.0.0
   pdf: ^3.10.4
   printing: ^5.10.0
- 
+  flutter_animate: ^4.2.0
+  flutter_widget_from_html_core: ^0.17.2
+  flutter_widget_from_html: ^0.17.2
+  fwfh_webview: ^0.15.7
+  file_picker: ^6.0.0
 
 
   
@@ -246,6 +249,11 @@ flutter:
     - assets/images/logo_city_cover.jpg
     - assets/images/logo.png
     - assets/logo/investors_solution_logo.png
+    - assets/images/investor-hero.png
+    - assets/images/investor-benefits-promo.png
+    - assets/images/security-marquee.png
+    - assets/images/fraud-alert.png
+    - assets/images/about-hero-lg1.png
     
 
     

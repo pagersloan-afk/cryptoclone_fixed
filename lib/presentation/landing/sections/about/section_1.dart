@@ -9,12 +9,12 @@ class HeroMarqueeSection extends StatelessWidget {
     final isMobile = MediaQuery.of(context).size.width < 768;
 
     return SizedBox(
-      height: isMobile ? 220 : 400,
+      height: isMobile ? 220 : 650,
       width: double.infinity,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset("assets/images/about-hero-lg.jpg", fit: BoxFit.cover),
+          Image.asset("assets/images/about-hero-lg1.png", fit: BoxFit.cover),
           Align(
             alignment: isMobile ? Alignment.bottomCenter : Alignment.bottomLeft,
             child: Container(

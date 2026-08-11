@@ -56,6 +56,8 @@ class InvestorDashboardPage extends StatelessWidget {
           final investments = state.investments;
           final transactions = state.transactions;
 
+          // ⭐ Dashboard stays open ALWAYS — no KYC gating here
+
           return InvestorDashboardShell(
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 600),
@@ -105,7 +107,7 @@ class _AnimatedDashboardContent extends StatelessWidget {
         return Opacity(
           opacity: value,
           child: Transform.translate(
-            offset: Offset(0, 40 * (1 - value)), // soft slide-up
+            offset: Offset(0, 40 * (1 - value)),
             child: child,
           ),
         );
@@ -125,7 +127,7 @@ class _AnimatedDashboardContent extends StatelessWidget {
             child: DashboardStatsRow(
               investor: investor,
               isMobile: isMobile,
-              investments: investments, // ⭐ REQUIRED
+              investments: investments,
             ),
           ),
 
@@ -147,7 +149,7 @@ class _AnimatedDashboardContent extends StatelessWidget {
               investments: investments,
               transactions: transactions,
               isMobile: isMobile,
-              investor: investor, // ⭐ REQUIRED FIX
+              investor: investor,
             ),
           ),
         ],
@@ -155,9 +157,6 @@ class _AnimatedDashboardContent extends StatelessWidget {
     );
   }
 
-  /// ------------------------------------------------------------
-  /// Soft staggered fade + slide animation for each section
-  /// ------------------------------------------------------------
   Widget _fadeSlide({required int delay, required Widget child}) {
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: 1),

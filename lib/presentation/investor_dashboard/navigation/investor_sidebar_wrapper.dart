@@ -1,5 +1,6 @@
 import 'package:ecommerce_app/presentation/investor_dashboard/investor_dashboard_page.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/investments/investment_overview_screen.dart';
+import 'package:ecommerce_app/presentation/investor_dashboard/screens/investor_benefit/investor_beneifts_page.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/loan/loan_eligibility_details/loan_eligibility_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,7 +9,6 @@ import 'package:ecommerce_app/presentation/investor_dashboard/bloc/investor_dash
 import 'package:ecommerce_app/presentation/investor_dashboard/widgets/sidebar.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/wallet/wallet_screen.dart';
 import 'package:ecommerce_app/presentation/investor_dashboard/screens/investor_portfolio_screen.dart';
-import 'package:ecommerce_app/presentation/investor_dashboard/screens/stub_screens.dart';
 
 class InvestorSidebarWrapper extends StatelessWidget {
   const InvestorSidebarWrapper({super.key});
@@ -73,13 +73,22 @@ class InvestorSidebarWrapper extends StatelessWidget {
                 );
                 break;
 
+              // ⭐ NEW: Investor Benefits
+              case "benefits":
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const InvestorBenefitsMemberPage(),
+                  ),
+                );
+                break;
+
               // ⭐ DISABLED ROUTES — DO NOTHING
               case "returns":
               case "transactions":
               case "analytics":
               case "support":
               case "settings":
-                // Do nothing for now
                 break;
             }
           },

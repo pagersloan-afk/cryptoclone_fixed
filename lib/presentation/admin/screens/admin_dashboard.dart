@@ -1,4 +1,5 @@
 import 'package:ecommerce_app/presentation/admin/admin_deposit_approval_screen.dart';
+import 'package:ecommerce_app/presentation/admin/kyc/admin_kyc_list.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_app/presentation/admin/widgets/system_wallet_editor.dart';
 import 'package:ecommerce_app/presentation/admin/widgets/ibm_keys_editor.dart';
@@ -44,6 +45,30 @@ class AdminDashboard extends StatelessWidget {
               label: const Text('Approve Deposits'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.deepPurple,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 12,
+                ),
+              ),
+            ),
+          ),
+
+          // -----------------------------
+          // ⭐ NEW — KYC VERIFICATION BUTTON
+          // -----------------------------
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => const AdminKycList()),
+                );
+              },
+              icon: const Icon(Icons.verified_user),
+              label: const Text('KYC Verification'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.blueAccent,
                 padding: const EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 12,

@@ -71,6 +71,15 @@ class MainNavigation extends StatelessWidget {
                     isMobile,
                   ),
 
+                  // ⭐ NEW — Investor Benefits
+                  _mainLink(
+                    context,
+                    '/investor-benefits',
+                    'Investor Benefits',
+                    currentRoute,
+                    isMobile,
+                  ),
+
                   _mainLink(
                     context,
                     '/about',
@@ -80,7 +89,7 @@ class MainNavigation extends StatelessWidget {
                   ),
                   _mainLink(
                     context,
-                    '/press',
+                    '/',
                     'Press & Media',
                     currentRoute,
                     isMobile,
@@ -126,6 +135,15 @@ class MainNavigation extends StatelessWidget {
                     isMobile,
                   ),
 
+                  // ⭐ NEW — Investor Benefits
+                  _mainLink(
+                    context,
+                    '/investor-benefits',
+                    'Investor Benefits',
+                    currentRoute,
+                    isMobile,
+                  ),
+
                   _mainLink(
                     context,
                     '/about',
@@ -135,7 +153,7 @@ class MainNavigation extends StatelessWidget {
                   ),
                   _mainLink(
                     context,
-                    '/press',
+                    '/',
                     'Press & Media',
                     currentRoute,
                     isMobile,
