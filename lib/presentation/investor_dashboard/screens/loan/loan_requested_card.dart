@@ -54,6 +54,31 @@ class _LoanRequestedCardState extends State<LoanRequestedCard> {
     }
   }
 
+  /// ⭐ Helper to build repayment summary
+  String repaymentSummary(Map<String, dynamic> loan) {
+    final type =
+        loan['approvedRepaymentType'] ??
+        loan['requestedRepaymentType'] ??
+        'amortized';
+    final snapshot = loan['repaymentSnapshot'] ?? {};
+    final monthly = snapshot['monthlyPayment'] ?? 0;
+    final balloon = snapshot['balloon'] ?? 0;
+
+    final currency = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
+
+    switch (type) {
+      case 'interest_only':
+        return "Interest-only: Pay ${currency.format(monthly)} monthly, principal due at maturity.";
+      case 'balloon':
+        return "Balloon: Pay ${currency.format(monthly)} monthly, balloon payment ${currency.format(balloon)} at end.";
+      case 'fixed_principal':
+        return "Fixed principal: Monthly principal + interest, approx ${currency.format(monthly)}.";
+      case 'amortized':
+      default:
+        return "Amortized: Monthly payment ${currency.format(monthly)}.";
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final currency = NumberFormat.currency(symbol: '\$', decimalDigits: 2);
@@ -61,8 +86,6 @@ class _LoanRequestedCardState extends State<LoanRequestedCard> {
     final double requestedAmount = (widget.loan['requestedAmount'] ?? 0)
         .toDouble();
     final int termMonths = (widget.loan['requestedTermMonths'] ?? 0).toInt();
-    final String repaymentType =
-        (widget.loan['requestedRepaymentType'] ?? 'amortized').toString();
 
     return Container(
       padding: const EdgeInsets.all(20),
@@ -103,7 +126,7 @@ class _LoanRequestedCardState extends State<LoanRequestedCard> {
             style: const TextStyle(fontSize: 13, color: Colors.white70),
           ),
           Text(
-            "Repayment Type: $repaymentType",
+            repaymentSummary(widget.loan), // ⭐ Show repayment summary
             style: const TextStyle(fontSize: 13, color: Colors.white70),
           ),
           const SizedBox(height: 20),

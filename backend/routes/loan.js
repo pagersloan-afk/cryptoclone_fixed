@@ -2,6 +2,7 @@ const express = require("express");
 const router = express.Router();
 const db = require("./firebase");
 const { computeLoanEligibility } = require("../services/loanEligibilityService");
+const { computeRepaymentPlan } = require("../services/repaymentEngine"); // ⭐ NEW IMPORT
 
 // 1️⃣ Investor requests a loan
 router.post("/loans/request", async (req, res) => {
@@ -51,7 +52,7 @@ router.post("/loans/request", async (req, res) => {
 router.post("/loans/:id/approve", async (req, res) => {
   try {
     const id = req.params.id;
-    const { approvedAmount, apy, repaymentPlan } = req.body;
+    const { approvedAmount, apy, repaymentPlan, termMonths = 60 } = req.body;
 
     const loanRef = db.collection("Loans").doc(id);
     const loanSnap = await loanRef.get();
@@ -60,15 +61,27 @@ router.post("/loans/:id/approve", async (req, res) => {
       return res.status(404).json({ error: "Loan not found" });
     }
 
+    // ⭐ Compute repayment snapshot based on admin override
+    const repaymentSnapshot = computeRepaymentPlan({
+      principal: approvedAmount,
+      apy,
+      termMonths,
+      repaymentType: repaymentPlan,
+    });
+
     await loanRef.update({
       approvedAmount,
       apy,
-      repaymentPlan,
+      approvedRepaymentType: repaymentPlan,
+      approvedTermMonths: termMonths,
+      repaymentSnapshot, // ⭐ store full repayment details
+      totalPaid: 0,
+      remainingBalance: approvedAmount,
       status: "active",
       updatedAt: new Date(),
     });
 
-    res.json({ status: "active" });
+    res.json({ status: "active", repaymentSnapshot });
   } catch (err) {
     console.error(err);
     res.status(500).json({ error: "Failed to approve loan" });
@@ -99,7 +112,29 @@ router.post("/loans/:id/pay", async (req, res) => {
     });
 
     const newTotalPaid = (loan.totalPaid || 0) + amount;
-    const remainingBalance = (loan.approvedAmount || 0) - newTotalPaid;
+    let remainingBalance = loan.remainingBalance || loan.approvedAmount;
+
+    switch (loan.approvedRepaymentType) {
+      case "interest_only":
+        // Only interest payments reduce nothing; principal due at maturity
+        remainingBalance = loan.approvedAmount;
+        break;
+
+      case "balloon":
+        // Same as interest-only until final payment; check maturity
+        if (newTotalPaid >= (loan.repaymentSnapshot.totalPaid || 0)) {
+          remainingBalance = 0; // balloon principal cleared
+        } else {
+          remainingBalance = loan.approvedAmount;
+        }
+        break;
+
+      case "fixed_principal":
+      case "amortized":
+      default:
+        remainingBalance = (loan.approvedAmount || 0) - newTotalPaid;
+        break;
+    }
 
     await loanRef.update({
       totalPaid: newTotalPaid,

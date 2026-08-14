@@ -1,5 +1,7 @@
 // backend/services/loanEligibilityService.js
 
+const { computeRepaymentPlan } = require("./repaymentEngine");
+
 /**
  * Experience tiers → base loan caps
  * All values in USD.
@@ -139,41 +141,8 @@ function computeApy({ averageYield, eligibilityScore }) {
 }
 
 /**
- * Compute standard 60-month repayment for a given principal and APY.
- */
-function computeRepaymentPlan({ principal, apy }) {
-  const P = toNumber(principal);
-  const annualRate = apy / 100;
-  const r = annualRate / 12; // monthly rate
-  const n = 60; // months
-
-  if (P <= 0 || r <= 0) {
-    return {
-      monthlyPayment: 0,
-      totalInterest: 0,
-      totalPaid: 0,
-      months: n,
-      prepaymentPenalty: false,
-    };
-  }
-
-  const monthlyPayment = (P * r) / (1 - Math.pow(1 + r, -n));
-  const totalPaid = monthlyPayment * n;
-  const totalInterest = totalPaid - P;
-
-  return {
-    principal: P,
-    apy,
-    monthlyPayment: Number(monthlyPayment.toFixed(2)),
-    totalInterest: Number(totalInterest.toFixed(2)),
-    totalPaid: Number(totalPaid.toFixed(2)),
-    months: n,
-    prepaymentPenalty: false, // explicitly no prepayment penalty
-  };
-}
-
-/**
  * Main engine: given investor document, compute all derived fields.
+ * Now listens to repaymentType (defaults to amortized if not set).
  */
 function computeLoanEligibility(investorDoc) {
   const {
@@ -183,6 +152,8 @@ function computeLoanEligibility(investorDoc) {
     totalGrowth,
     totalInvested,
     totalReturns,
+    requestedRepaymentType, // investor’s chosen type
+    requestedTermMonths = 60,
   } = investorDoc;
 
   const { eligibilityScore, breakdown } = computeEligibilityScore({
@@ -207,9 +178,12 @@ function computeLoanEligibility(investorDoc) {
     eligibilityScore,
   });
 
+  // ⭐ Use repaymentEngine with repaymentType
   const repaymentPlan = computeRepaymentPlan({
     principal: maxLoanEligible,
     apy,
+    termMonths: requestedTermMonths,
+    repaymentType: requestedRepaymentType || "amortized",
   });
 
   return {
@@ -224,4 +198,5 @@ function computeLoanEligibility(investorDoc) {
 
 module.exports = {
   computeLoanEligibility,
+  toNumber, // export so repaymentEngine can reuse
 };

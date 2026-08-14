@@ -8,6 +8,8 @@ const fs = require('fs');
 
 const submitRoute = require('./backend/routes/submit');
 const ibmRoute = require('./backend/routes/ibm');
+const loanRoute = require('./backend/routes/loan');
+const loanEligibilityRoute = require('./backend/routes/loanEligibility');
 const db = require('./backend/routes/firebase');
 
 const app = express();
@@ -41,6 +43,8 @@ app.use(bodyParser.json());
 // 🔹 Mount API routes FIRST
 app.use('/api', submitRoute);
 app.use('/api', ibmRoute);
+app.use('/api', loanRoute);
+app.use('/api', loanEligibilityRoute);
 
 // Debug: list registered routes
 console.log('Mounted submitRoute:', submitRoute);

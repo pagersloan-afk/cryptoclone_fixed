@@ -30,21 +30,44 @@ class _AdminLoanApprovalState extends State<AdminLoanApproval> {
     final loanSnap = await loanRef.get();
     final loan = loanSnap.data()!;
 
-    // Calculate repayment plan
+    // ⭐ Branch repayment calculation by type
+    double monthlyPayment;
+    double totalPaid;
+    double totalInterest;
+
     final monthlyRate = apy / 100 / 12;
-    final factor = (monthlyRate == 0)
-        ? termMonths.toDouble()
-        : (monthlyRate * (pow(1 + monthlyRate, termMonths))) /
-              (pow(1 + monthlyRate, termMonths) - 1);
 
-    final monthlyPayment = monthlyRate == 0
-        ? approvedAmount / termMonths
-        : approvedAmount * factor;
+    switch (repaymentType) {
+      case "interest_only":
+      case "balloon":
+        monthlyPayment = approvedAmount * monthlyRate;
+        totalInterest = monthlyPayment * termMonths;
+        totalPaid = totalInterest + approvedAmount;
+        break;
 
-    final totalPaid = monthlyPayment * termMonths;
-    final totalInterest = totalPaid - approvedAmount;
+      case "fixed_principal":
+        final principalPart = approvedAmount / termMonths;
+        monthlyPayment = principalPart + (approvedAmount * monthlyRate);
+        totalInterest = (approvedAmount * monthlyRate * termMonths);
+        totalPaid = approvedAmount + totalInterest;
+        break;
 
-    // ⭐ UPDATE LOAN AS "APPROVED" — NOT ACTIVE
+      case "amortized":
+      default:
+        final factor = (monthlyRate == 0)
+            ? termMonths.toDouble()
+            : (monthlyRate * pow(1 + monthlyRate, termMonths)) /
+                  (pow(1 + monthlyRate, termMonths) - 1);
+
+        monthlyPayment = monthlyRate == 0
+            ? approvedAmount / termMonths
+            : approvedAmount * factor;
+        totalPaid = monthlyPayment * termMonths;
+        totalInterest = totalPaid - approvedAmount;
+        break;
+    }
+
+    // ⭐ UPDATE LOAN AS "APPROVED"
     await loanRef.update({
       "approvedAmount": approvedAmount,
       "approvedTermMonths": termMonths,
@@ -56,12 +79,8 @@ class _AdminLoanApprovalState extends State<AdminLoanApproval> {
       "totalPaid": totalPaid,
       "remainingBalance": approvedAmount,
 
-      // ⭐ NEW CORRECT STATUS
       "status": "approved",
-
-      // ⭐ Negotiation starts clean
       "negotiationStatus": "none",
-
       "updatedAt": FieldValue.serverTimestamp(),
     });
 

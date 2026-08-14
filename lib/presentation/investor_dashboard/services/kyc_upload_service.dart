@@ -48,13 +48,32 @@ class KycUploadService {
 
     // ⭐ WEB: upload bytes
     if (file.bytes != null) {
-      await _supabase.storage
-          .from("kyc")
-          .uploadBinary(
-            storagePath,
-            file.bytes!,
-            fileOptions: const FileOptions(upsert: true),
-          );
+      try {
+        print("Uploading to Supabase...");
+        print("Bucket: kyc");
+        print("Path: $storagePath");
+        print("Bytes length: ${file.bytes!.length}");
+
+        final response = await _supabase.storage
+            .from("kyc")
+            .uploadBinary(
+              storagePath,
+              file.bytes!,
+              fileOptions: const FileOptions(upsert: true),
+            );
+
+        print("UPLOAD SUCCESS: $response");
+      } catch (e) {
+        print("UPLOAD ERROR: $e");
+
+        if (e is StorageException) {
+          print("SUPABASE ERROR MESSAGE: ${e.message}");
+          print("SUPABASE STATUS CODE: ${e.statusCode}");
+          print("SUPABASE ERROR BODY: ${e.error}");
+        }
+
+        rethrow;
+      }
     }
     // ⭐ MOBILE: upload file path
     else if (file.path != null) {
