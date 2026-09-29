@@ -76,12 +76,14 @@ class _DepositSheetState extends State<DepositSheet> {
     });
 
     // ✅ Show success dialog (but no entry in Transactions yet)
+
     showDialog(
       context: context,
       builder: (_) => AlertDialog(
         title: const Text('Deposit Submitted'),
         content: const Text(
           'Your deposit request has been sent. It will reflect after admin approval.',
+          style: TextStyle(color: Colors.white),
         ),
         actions: [
           TextButton(

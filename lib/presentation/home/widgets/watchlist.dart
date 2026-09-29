@@ -14,6 +14,7 @@ class Watchlist extends StatefulWidget {
 class _WatchlistState extends State<Watchlist> {
   // Public method for parent refresh
   Future<void> loadWatchlist() => _loadWatchlist();
+
   List<Map<String, dynamic>> _coins = [];
 
   @override
@@ -24,7 +25,9 @@ class _WatchlistState extends State<Watchlist> {
 
   Future<void> _loadWatchlist() async {
     final coins = await WatchlistService().fetchWatchlistData();
+
     if (!mounted) return;
+
     setState(() {
       _coins = coins;
     });
@@ -50,6 +53,7 @@ class _WatchlistState extends State<Watchlist> {
                 ),
               ),
               const SizedBox(height: 12),
+
               ..._coins.map(
                 (coin) => Container(
                   margin: const EdgeInsets.only(bottom: 12),
@@ -62,34 +66,64 @@ class _WatchlistState extends State<Watchlist> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Image.network(coin['image'], width: 32, height: 32),
+                      Image.network(
+                        coin['image'],
+                        width: 32,
+                        height: 32,
+                        errorBuilder: (_, _, _) => const Icon(
+                          Icons.currency_bitcoin,
+                          size: 32,
+                          color: Colors.white54,
+                        ),
+                      ),
+
                       const SizedBox(width: 12),
+
+                      // Main coin information
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
                               '${coin['name']} (${coin['symbol']})',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
+                            const SizedBox(height: 2),
                             Text(
                               '\$${coin['price'].toStringAsFixed(2)}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: const TextStyle(color: Colors.white70),
                             ),
                           ],
                         ),
                       ),
-                      Text(
-                        '${coin['change'] >= 0 ? '+' : ''}${coin['change'].toStringAsFixed(2)}%',
-                        style: TextStyle(
-                          color: coin['change'] >= 0
-                              ? Colors.greenAccent
-                              : Colors.redAccent,
-                          fontWeight: FontWeight.w500,
+
+                      const SizedBox(width: 12),
+
+                      // 24h change
+                      Flexible(
+                        flex: 0,
+                        child: Text(
+                          '${coin['change'] >= 0 ? '+' : ''}'
+                          '${coin['change'].toStringAsFixed(2)}%',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          textAlign: TextAlign.right,
+                          style: TextStyle(
+                            color: coin['change'] >= 0
+                                ? Colors.greenAccent
+                                : Colors.redAccent,
+                            fontWeight: FontWeight.w500,
+                          ),
                         ),
                       ),
                     ],

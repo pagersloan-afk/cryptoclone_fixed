@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/common/helper/navigator/app_navigator.dart';
 import 'package:ecommerce_app/presentation/admin/common/readable_field.dart';
 import 'package:ecommerce_app/presentation/auth/pages/signin.dart';
+import 'package:ecommerce_app/services/binance_portfolio_service.dart';
 import 'package:ecommerce_app/services/portfolio_price_service.dart';
 import 'package:ecommerce_app/services/price_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -23,7 +24,11 @@ class _EditUserPageState extends State<EditUserPage> {
   late TextEditingController emailController;
   late TextEditingController walletController;
   late TextEditingController balanceController;
+
   final depositAmountController = TextEditingController();
+
+  // Uses the existing Kraken-backed price service.
+  final BinancePortfolioService _priceService = BinancePortfolioService();
 
   final List<String> supportedAssets = [
     'usd',
@@ -60,17 +65,23 @@ class _EditUserPageState extends State<EditUserPage> {
   @override
   void initState() {
     super.initState();
+
     firstNameController = TextEditingController(
       text: widget.userData['firstName'],
     );
+
     lastNameController = TextEditingController(
       text: widget.userData['lastName'],
     );
+
     emailController = TextEditingController(text: widget.userData['email']);
+
     walletController = TextEditingController(text: widget.userData['walletId']);
+
     balanceController = TextEditingController(
       text: widget.userData['accountBalance']?.toString() ?? '',
     );
+
     selectedStatus = widget.userData['status'] ?? 'notVerified';
   }
 
@@ -86,6 +97,9 @@ class _EditUserPageState extends State<EditUserPage> {
           'accountBalance': double.tryParse(balanceController.text) ?? 0.0,
           'status': selectedStatus,
         });
+
+    if (!mounted) return;
+
     Navigator.pop(context);
   }
 
@@ -94,6 +108,9 @@ class _EditUserPageState extends State<EditUserPage> {
         .collection('Users')
         .doc(widget.userId)
         .delete();
+
+    if (!mounted) return;
+
     Navigator.pop(context);
   }
 
@@ -105,19 +122,27 @@ class _EditUserPageState extends State<EditUserPage> {
           .get();
 
       final userData = userDoc.data();
+
       if (userData == null) return;
 
       final portfolioRaw = userData['portfolio_assets'];
-      if (portfolioRaw == null || portfolioRaw is! Map) return;
+
+      if (portfolioRaw == null || portfolioRaw is! Map) {
+        return;
+      }
 
       final portfolio = Map<String, dynamic>.from(portfolioRaw);
+
       final prices = await fetchLivePrices(portfolio.keys.toList());
+
       final totalValue = calculatePortfolioValue(portfolio, prices);
 
       await FirebaseFirestore.instance
           .collection('Users')
           .doc(widget.userId)
           .update({'accountBalance': totalValue});
+
+      if (!mounted) return;
 
       setState(() {
         balanceController.text = totalValue.toStringAsFixed(2);
@@ -126,11 +151,14 @@ class _EditUserPageState extends State<EditUserPage> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Wallet balance updated to \$${totalValue.toStringAsFixed(2)}',
+            'Wallet balance updated to '
+            '\$${totalValue.toStringAsFixed(2)}',
           ),
         ),
       );
     } catch (e) {
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Failed to update wallet balance')),
       );
@@ -139,6 +167,7 @@ class _EditUserPageState extends State<EditUserPage> {
 
   Future<void> depositToWallet() async {
     final symbol = selectedAsset.toLowerCase();
+
     final fiatAmount = double.tryParse(depositAmountController.text) ?? 0.0;
 
     if (symbol.isEmpty || fiatAmount <= 0) {
@@ -151,7 +180,12 @@ class _EditUserPageState extends State<EditUserPage> {
     try {
       final adminId = FirebaseFirestore.instance.app.options.projectId;
 
-      // ⭐ FIAT USD DEPOSIT — AUTO APPROVE + CREDIT
+      // =========================================================
+      // USD / FIAT DEPOSIT
+      // =========================================================
+      //
+      // Existing behavior preserved.
+      //
       if (symbol == 'usd') {
         final depositRef = FirebaseFirestore.instance
             .collection('deposits')
@@ -162,13 +196,13 @@ class _EditUserPageState extends State<EditUserPage> {
           'method': 'fiat',
           'network': 'bank',
           'amount': fiatAmount,
-          'status': 'approved', // auto‑approved
+          'status': 'approved',
           'source': 'manual',
           'adminId': adminId,
           'timestamp': FieldValue.serverTimestamp(),
         });
 
-        // Auto‑credit wallet balance
+        // Auto-credit wallet balance.
         await FirebaseFirestore.instance
             .collection('Users')
             .doc(widget.userId)
@@ -177,26 +211,81 @@ class _EditUserPageState extends State<EditUserPage> {
               'updatedAt': FieldValue.serverTimestamp(),
             });
 
+        if (!mounted) return;
+
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'USD deposit of \$${fiatAmount.toStringAsFixed(2)} credited and approved',
+              'USD deposit of '
+              '\$${fiatAmount.toStringAsFixed(2)} '
+              'credited and approved',
             ),
           ),
         );
+
         return;
       }
 
-      // ⭐ CRYPTO DEPOSIT — AUTO APPROVE + CREDIT
-      final assetPrice = await fetchLivePrice(symbol);
+      // =========================================================
+      // CRYPTO DEPOSIT
+      // =========================================================
+      //
+      // IMPORTANT:
+      // We no longer use fetchLivePrice() here.
+      //
+      // The old price lookup could use the unavailable
+      // Binance/CoinGecko path and caused:
+      //
+      // "Failed to fetch asset price"
+      //
+      // We now use BinancePortfolioService, whose implementation
+      // is Kraken-backed and has already been confirmed working.
+      //
+
+      final normalizedSymbol = symbol.toUpperCase();
+
+      print(
+        '💰 Admin crypto deposit: fetching '
+        '$normalizedSymbol price from Kraken...',
+      );
+
+      final prices = await _priceService.fetchCurrentPrices([normalizedSymbol]);
+
+      final assetPrice = prices[normalizedSymbol];
+
+      print(
+        '💵 Admin deposit price for '
+        '$normalizedSymbol: $assetPrice',
+      );
+
       if (assetPrice == null || assetPrice <= 0) {
+        if (!mounted) return;
+
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Failed to fetch asset price')),
+          SnackBar(
+            content: Text(
+              'Unable to fetch the current '
+              '$normalizedSymbol price. '
+              'Please try again.',
+            ),
+          ),
         );
+
         return;
       }
 
+      // USD value -> crypto amount.
       final assetAmount = fiatAmount / assetPrice;
+
+      print(
+        '🪙 Admin deposit calculation: '
+        '\$$fiatAmount / \$$assetPrice '
+        '= $assetAmount $normalizedSymbol',
+      );
+
+      // =========================================================
+      // CREATE APPROVED DEPOSIT RECORD
+      // =========================================================
 
       final depositRef = FirebaseFirestore.instance
           .collection('deposits')
@@ -205,18 +294,23 @@ class _EditUserPageState extends State<EditUserPage> {
       await depositRef.set({
         'userId': widget.userId,
         'method': 'crypto',
-        'network': symbol.toUpperCase(),
+        'network': normalizedSymbol,
         'amount': fiatAmount,
         'assetAmount': assetAmount,
-        'assetType': symbol.toUpperCase(),
+        'assetType': normalizedSymbol,
         'priceAtDeposit': assetPrice,
-        'status': 'approved', // ⭐ FIXED — auto‑approved
+        'status': 'approved',
         'source': 'manual',
         'adminId': adminId,
         'timestamp': FieldValue.serverTimestamp(),
       });
 
-      // Update holdings immediately
+      // =========================================================
+      // UPDATE CRYPTO HOLDINGS
+      // =========================================================
+      //
+      // Keep the existing lowercase document ID behavior.
+      //
       await FirebaseFirestore.instance
           .collection('Users')
           .doc(widget.userId)
@@ -228,7 +322,10 @@ class _EditUserPageState extends State<EditUserPage> {
             'updatedAt': FieldValue.serverTimestamp(),
           }, SetOptions(merge: true));
 
-      // Auto‑credit wallet balance
+      // =========================================================
+      // UPDATE ACCOUNT BALANCE
+      // =========================================================
+
       await FirebaseFirestore.instance
           .collection('Users')
           .doc(widget.userId)
@@ -237,18 +334,39 @@ class _EditUserPageState extends State<EditUserPage> {
             'updatedAt': FieldValue.serverTimestamp(),
           });
 
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Crypto deposit of \$${fiatAmount.toStringAsFixed(2)} in $symbol credited and approved',
+            'Crypto deposit of '
+            '\$${fiatAmount.toStringAsFixed(2)} '
+            'in $normalizedSymbol '
+            'credited and approved',
           ),
         ),
       );
     } catch (e) {
+      print('❌ Admin deposit failed: $e');
+
+      if (!mounted) return;
+
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Failed to deposit to wallet')),
+        SnackBar(content: Text('Failed to deposit to wallet: $e')),
       );
     }
+  }
+
+  @override
+  void dispose() {
+    firstNameController.dispose();
+    lastNameController.dispose();
+    emailController.dispose();
+    walletController.dispose();
+    balanceController.dispose();
+    depositAmountController.dispose();
+
+    super.dispose();
   }
 
   @override
@@ -264,6 +382,9 @@ class _EditUserPageState extends State<EditUserPage> {
             tooltip: 'Logout',
             onPressed: () async {
               await FirebaseAuth.instance.signOut();
+
+              if (!mounted) return;
+
               AppNavigator.pushAndRemove(context, const SigninPage());
             },
           ),
@@ -274,25 +395,30 @@ class _EditUserPageState extends State<EditUserPage> {
         child: ListView(
           children: [
             ReadableField(controller: firstNameController, label: 'First Name'),
+
             const SizedBox(height: 12),
 
             ReadableField(controller: lastNameController, label: 'Last Name'),
+
             const SizedBox(height: 12),
 
             ReadableField(controller: emailController, label: 'Email'),
+
             const SizedBox(height: 12),
 
             ReadableField(controller: walletController, label: 'Wallet ID'),
+
             const SizedBox(height: 12),
 
             ReadableField(
               controller: balanceController,
               label: 'Account Balance',
             ),
+
             const SizedBox(height: 12),
 
             // -------------------------------
-            // FIXED STATUS DROPDOWN (WHITE TEXT)
+            // STATUS DROPDOWN
             // -------------------------------
             Theme(
               data: Theme.of(context).copyWith(
@@ -316,12 +442,20 @@ class _EditUserPageState extends State<EditUserPage> {
                     ),
                   );
                 }).toList(),
-                onChanged: (value) => setState(() => selectedStatus = value!),
+                onChanged: (value) {
+                  if (value == null) return;
+
+                  setState(() {
+                    selectedStatus = value;
+                  });
+                },
               ),
             ),
 
             const SizedBox(height: 20),
+
             ElevatedButton(onPressed: updateUser, child: const Text('Update')),
+
             const SizedBox(height: 10),
 
             ElevatedButton(
@@ -331,19 +465,21 @@ class _EditUserPageState extends State<EditUserPage> {
             ),
 
             const SizedBox(height: 10),
+
             ElevatedButton(
               onPressed: updateWalletBalanceFromPortfolio,
               child: const Text('Update Account Balance from Portfolio'),
             ),
 
             const SizedBox(height: 30),
+
             const Text(
               'Deposit to Wallet',
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
 
             // -------------------------------
-            // FIXED ASSET SYMBOL DROPDOWN
+            // ASSET SYMBOL DROPDOWN
             // -------------------------------
             Theme(
               data: Theme.of(context).copyWith(
@@ -369,14 +505,22 @@ class _EditUserPageState extends State<EditUserPage> {
                     ),
                   );
                 }).toList(),
-                onChanged: (value) => setState(() => selectedAsset = value!),
+                onChanged: (value) {
+                  if (value == null) return;
+
+                  setState(() {
+                    selectedAsset = value;
+                  });
+                },
               ),
             ),
 
             const SizedBox(height: 12),
+
             ReadableField(controller: depositAmountController, label: 'Amount'),
 
             const SizedBox(height: 12),
+
             ElevatedButton(
               onPressed: depositToWallet,
               child: const Text('Confirm Deposit'),

@@ -12,7 +12,6 @@ import 'package:ecommerce_app/screen/portfolio_screen.dart';
 import 'package:ecommerce_app/screen/prices_screen.dart';
 import 'package:ecommerce_app/services/binance_portfolio_service.dart';
 import 'package:ecommerce_app/services/coingecko_service.dart';
-import 'package:ecommerce_app/services/shared_coingecko_service.dart';
 import 'package:ecommerce_app/widgets/activity_widget.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:intl/intl.dart';
@@ -41,7 +40,9 @@ class _HomePageState extends State<HomePage> {
   // Global keys to access refresh methods in child widgets
   final GlobalKey<MarketTrendsState> _marketTrendsKey =
       GlobalKey<MarketTrendsState>();
+
   final GlobalKey<WatchlistState> _watchlistKey = GlobalKey<WatchlistState>();
+
   final GlobalKey<NewsWidgetState> _newsWidgetKey =
       GlobalKey<NewsWidgetState>();
 
@@ -49,6 +50,7 @@ class _HomePageState extends State<HomePage> {
     _marketTrendsKey.currentState?.refreshCoins();
     _watchlistKey.currentState?.loadWatchlist();
     _newsWidgetKey.currentState?.refreshNews();
+
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Refreshing Market Movers, Watchlist, and News...'),
@@ -58,12 +60,16 @@ class _HomePageState extends State<HomePage> {
 
   PortfolioItem? selectedAsset;
   List<PortfolioItem> portfolioItems = [];
+
   bool isLoading = false;
-  // final BinanceService _chartService = BinanceService(); // No longer used
+
+  // Kraken-backed market price service.
   final BinancePortfolioService _binance = BinancePortfolioService();
+
   final PortfolioRepository _repository = PortfolioRepository();
 
   List<TradeData> chartData = [];
+
   String selectedCoin = 'bitcoin';
   int selectedDays = 1;
 
@@ -74,14 +80,16 @@ class _HomePageState extends State<HomePage> {
     if (days == 1) return '1h';
     if (days == 7) return '4h';
     if (days == 30) return '1d';
-    return '1d'; // fallback
+    return '1d';
   }
 
   DateTime? _lastMarketFetch;
   String? _marketData;
+
   List<TradeData> btcData = [];
 
   double _changePercent = 0.0;
+
   DateTime? _lastChartFetch;
   List<TradeData>? _cachedChartData;
   String? _cachedChartCoin;
@@ -89,6 +97,7 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
+
     _loadPortfolioBalance();
     _loadChangePercent();
     _loadMarketData();
@@ -117,32 +126,33 @@ class _HomePageState extends State<HomePage> {
 
   @override
   void dispose() {
-    // Cancel all async operations
-    _marketTrendsKey.currentState?.dispose();
-    _watchlistKey.currentState?.dispose();
-    _newsWidgetKey.currentState?.dispose();
-
-    // If you have timers, cancel them
-    // timer?.cancel();
-
-    // If you have streams, cancel them
-    // streamSubscription?.cancel();
-
     super.dispose();
   }
 
   Future<void> _refreshData() async {
-    setState(() => isLoading = true);
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = true;
+    });
+
     await Future.wait([_loadPortfolioBalance(), _loadChangePercent()]);
-    setState(() => isLoading = false);
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
   }
 
   Future<void> _loadPortfolioBalance() async {
     try {
       final items = await _loadPortfolio();
+
       final total = items.fold(0.0, (sum, item) => sum + item.value);
 
-      if (!mounted) return; // ✅ Prevent crash
+      if (!mounted) return;
+
       setState(() {
         portfolioItems = items;
         _balance = total.toStringAsFixed(2);
@@ -150,7 +160,9 @@ class _HomePageState extends State<HomePage> {
       });
     } catch (e) {
       print('Error loading portfolio balance: $e');
-      if (!mounted) return; // ✅ Prevent crash in catch block too
+
+      if (!mounted) return;
+
       setState(() {
         portfolioItems = [];
         _balance = '0.00';
@@ -159,18 +171,26 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
+  /// Loads the Home portfolio's 24h percentage directly from Kraken.
   Future<void> _loadChangePercent() async {
     try {
-      final cgId = _getCoinGeckoId(selectedCoin);
-      final change = await SharedCoinGeckoService().get24hChange(cgId);
+      final change = await _binance.fetch24hChange();
+
       if (!mounted) return;
+
       setState(() {
-        _changePercent = change;
+        _changePercent = change ?? 0.0;
       });
-      debugPrint('Final 24h change used: $_changePercent');
+
+      debugPrint(
+        '✅ Kraken 24h change used by Home: '
+        '${_changePercent.toStringAsFixed(4)}%',
+      );
     } catch (e) {
-      debugPrint('SharedCoinGeckoService 24h change error: $e');
+      debugPrint('❌ Kraken 24h change error: $e');
+
       if (!mounted) return;
+
       setState(() {
         _changePercent = 0.0;
       });
@@ -179,9 +199,13 @@ class _HomePageState extends State<HomePage> {
 
   Future<List<PortfolioItem>> _loadPortfolio() async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) throw Exception('User not logged in');
+
+    if (userId == null) {
+      throw Exception('User not logged in');
+    }
 
     final holdings = await _repository.fetchUserHoldings(userId);
+
     final prices = await _binance.fetchCurrentPrices(
       holdings.map((h) => h.symbol).toList(),
     );
@@ -194,6 +218,7 @@ class _HomePageState extends State<HomePage> {
     return holdings.map((h) {
       final price = prices[h.symbol] ?? 0.0;
       final value = h.amount * price;
+
       final percent = total > 0 ? (value / total) * 100 : 0.0;
 
       return PortfolioItem(
@@ -202,7 +227,7 @@ class _HomePageState extends State<HomePage> {
         amount: h.amount,
         value: value,
         percent: percent,
-        logoUrl: '', // ✅ Add this line
+        logoUrl: '',
       );
     }).toList();
   }
@@ -218,6 +243,9 @@ class _HomePageState extends State<HomePage> {
 
     try {
       final data = await CryptoService().fetchMarketData();
+
+      if (!mounted) return;
+
       setState(() {
         _marketData = data;
       });
@@ -227,50 +255,73 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _loadChartData() async {
-    // Use a 60s cache to avoid CoinGecko rate limit
+    // Use a 60s cache to avoid CoinGecko rate limit.
     if (_lastChartFetch != null &&
         _cachedChartData != null &&
         _cachedChartCoin == selectedCoin &&
         DateTime.now().difference(_lastChartFetch!) <
             const Duration(seconds: 60)) {
       if (!mounted) return;
+
       setState(() {
         chartData = _cachedChartData!;
       });
+
       return;
     }
+
     try {
       final cgId = _getCoinGeckoId(selectedCoin);
-      List<TradeData> data = await CoinGeckoService().fetchOHLC(
+
+      final List<TradeData> data = await CoinGeckoService().fetchOHLC(
         cgId,
         selectedDays,
       );
+
       debugPrint(
-        'Fetched ${data.length} candles for $selectedCoin from CoinGecko',
+        'Fetched ${data.length} candles for '
+        '$selectedCoin from CoinGecko',
       );
+
       if (data.isNotEmpty) {
         debugPrint(
-          'First candle: open=${data.first.open}, close=${data.first.close}',
+          'First candle: '
+          'open=${data.first.open}, '
+          'close=${data.first.close}',
         );
+
         debugPrint(
-          'Last candle: open=${data.last.open}, close=${data.last.close}',
+          'Last candle: '
+          'open=${data.last.open}, '
+          'close=${data.last.close}',
         );
+
         if (!mounted) return;
+
         setState(() {
           chartData = data;
         });
+
         _lastChartFetch = DateTime.now();
         _cachedChartData = data;
         _cachedChartCoin = selectedCoin;
       } else {
         debugPrint('No OHLCV data returned for $selectedCoin');
+
         if (!mounted) return;
-        setState(() => chartData = []);
+
+        setState(() {
+          chartData = [];
+        });
       }
     } catch (e) {
       debugPrint('Chart load error for $selectedCoin: $e');
+
       if (!mounted) return;
-      setState(() => chartData = []);
+
+      setState(() {
+        chartData = [];
+      });
     }
   }
 
@@ -278,10 +329,13 @@ class _HomePageState extends State<HomePage> {
     switch (coin.toLowerCase()) {
       case 'bitcoin':
         return 'bitcoin';
+
       case 'ethereum':
         return 'ethereum';
+
       case 'binancecoin':
         return 'binancecoin';
+
       default:
         return 'bitcoin';
     }
@@ -289,7 +343,9 @@ class _HomePageState extends State<HomePage> {
 
   String formatBalance(dynamic rawBalance) {
     final cleaned = rawBalance.toString().replaceAll(',', '');
+
     final parsed = double.tryParse(cleaned) ?? 0.0;
+
     return NumberFormat.currency(
       locale: 'en_US',
       symbol: '\$',
@@ -306,7 +362,9 @@ class _HomePageState extends State<HomePage> {
         balance: double.tryParse(_balance) ?? 0.0,
         onWithdrawConfirmed: (amount, bankDetails) {
           print(
-            'Withdraw $amount to ${bankDetails['bankName']} - ${bankDetails['accountNumber']}',
+            'Withdraw $amount to '
+            '${bankDetails['bankName']} - '
+            '${bankDetails['accountNumber']}',
           );
         },
       ),
@@ -323,7 +381,7 @@ class _HomePageState extends State<HomePage> {
       builder: (_) => const DepositSheet(),
     );
 
-    if (result == 'success') {
+    if (result == 'success' && mounted) {
       Navigator.push(
         context,
         MaterialPageRoute(builder: (_) => const ActivityScreen()),
@@ -333,12 +391,14 @@ class _HomePageState extends State<HomePage> {
 
   void _openSendSheet(PortfolioItem asset) async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
+
     if (userId == null) {
       if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(const SnackBar(content: Text('User not logged in')));
       }
+
       return;
     }
 
@@ -364,7 +424,10 @@ class _HomePageState extends State<HomePage> {
   }
 
   void _onTabTapped(int index) {
-    setState(() => _selectedIndex = index);
+    setState(() {
+      _selectedIndex = index;
+    });
+
     final userId = FirebaseAuth.instance.currentUser?.uid;
 
     if (index == 1) {
@@ -396,9 +459,11 @@ class _HomePageState extends State<HomePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.dashboardBackground,
+
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
+
         title: Row(
           children: [
             const CircleAvatar(
@@ -406,7 +471,9 @@ class _HomePageState extends State<HomePage> {
               backgroundColor: AppColors.card,
               child: Icon(Icons.person, color: AppColors.text),
             ),
+
             const SizedBox(width: 12),
+
             Text(
               'Hi, ${widget.firstname ?? 'Guest'} 👋',
               style: const TextStyle(
@@ -417,12 +484,14 @@ class _HomePageState extends State<HomePage> {
             ),
           ],
         ),
+
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh, color: AppColors.text),
             tooltip: 'Refresh',
             onPressed: _refreshAllWidgets,
           ),
+
           IconButton(
             icon: const Icon(
               Icons.account_balance_wallet,
@@ -431,8 +500,10 @@ class _HomePageState extends State<HomePage> {
             tooltip: 'Deposit',
             onPressed: _openDepositSheet,
           ),
+
           PopupMenuButton<String>(
             icon: const Icon(Icons.more_vert, color: AppColors.text),
+
             onSelected: (value) async {
               if (value == 'settings') {
                 showModalBottomSheet(
@@ -451,6 +522,9 @@ class _HomePageState extends State<HomePage> {
                 );
               } else if (value == 'logout') {
                 await FirebaseAuth.instance.signOut();
+
+                if (!mounted) return;
+
                 Navigator.pushAndRemoveUntil(
                   context,
                   MaterialPageRoute(builder: (context) => const SigninPage()),
@@ -458,22 +532,29 @@ class _HomePageState extends State<HomePage> {
                 );
               }
             },
+
             itemBuilder: (context) => const [
               PopupMenuItem(value: 'settings', child: Text('Account Settings')),
               PopupMenuItem(value: 'logout', child: Text('Logout')),
             ],
           ),
+
           const SizedBox(width: 16),
         ],
       ),
+
       body: RefreshIndicator(
         onRefresh: _refreshData,
+
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 600),
+
             child: ListView(
               physics: const AlwaysScrollableScrollPhysics(),
+
               padding: const EdgeInsets.all(16),
+
               children: [
                 if (isLoading)
                   const Padding(
@@ -494,8 +575,10 @@ class _HomePageState extends State<HomePage> {
 
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
+
                   child: Text(
-                    '24h Change: ${_changePercent.toStringAsFixed(2)}%',
+                    '24h Change: '
+                    '${_changePercent.toStringAsFixed(2)}%',
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 14,
@@ -522,12 +605,20 @@ class _HomePageState extends State<HomePage> {
                       asset: '${selectedCoin.toUpperCase()}/USDT',
                       selectedCoin: selectedCoin,
                       selectedDays: selectedDays,
+
                       onCoinChange: (coin) {
-                        setState(() => selectedCoin = coin);
+                        setState(() {
+                          selectedCoin = coin;
+                        });
+
                         _loadChartData();
                       },
+
                       onDaysChange: (days) {
-                        setState(() => selectedDays = days);
+                        setState(() {
+                          selectedDays = days;
+                        });
+
                         _loadChartData();
                       },
                     ),
@@ -553,8 +644,10 @@ class _HomePageState extends State<HomePage> {
                       );
                     }
                   },
+
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
+
                     children: const [
                       Text(
                         '📈 Market Data',
@@ -564,25 +657,37 @@ class _HomePageState extends State<HomePage> {
                           fontWeight: FontWeight.bold,
                         ),
                       ),
+
                       Icon(Icons.chevron_right, color: Colors.white),
                     ],
                   ),
                 ),
 
                 const SizedBox(height: 24),
+
                 const RepaintBoundary(child: ActivityWidget()),
+
                 const SizedBox(height: 24),
+
                 const Text(
                   'Deposit Status',
                   style: TextStyle(color: Colors.white),
                 ),
+
                 const RepaintBoundary(child: LimitedDepositHistoryPreview()),
+
                 const SizedBox(height: 24),
+
                 RepaintBoundary(child: MarketTrends(key: _marketTrendsKey)),
+
                 const SizedBox(height: 24),
+
                 const SizedBox(height: 24),
+
                 RepaintBoundary(child: Watchlist(key: _watchlistKey)),
+
                 const SizedBox(height: 24),
+
                 RepaintBoundary(child: NewsWidget(key: _newsWidgetKey)),
               ],
             ),
@@ -597,44 +702,59 @@ class _HomePageState extends State<HomePage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
           ),
+
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withAlpha(77), // 0.3 * 255 ≈ 77
+              color: Colors.black.withAlpha(77),
               blurRadius: 12,
               offset: const Offset(0, -2),
             ),
           ],
         ),
+
         child: BottomNavigationBar(
           currentIndex: _selectedIndex,
+
           onTap: _onTabTapped,
+
           backgroundColor: Colors.transparent,
+
           elevation: 0,
+
           type: BottomNavigationBarType.fixed,
+
           selectedItemColor: const Color(0xFF00FFB0),
+
           unselectedItemColor: Colors.white70,
+
           selectedLabelStyle: const TextStyle(
             fontWeight: FontWeight.w600,
             fontSize: 12,
           ),
+
           unselectedLabelStyle: const TextStyle(
             fontWeight: FontWeight.w400,
             fontSize: 12,
           ),
+
           items: const [
             BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+
             BottomNavigationBarItem(
               icon: Icon(Icons.account_balance_wallet),
               label: 'Portfolio',
             ),
+
             BottomNavigationBarItem(
               icon: Icon(Icons.pie_chart),
               label: 'History',
             ),
+
             BottomNavigationBarItem(
               icon: Icon(Icons.swap_horiz),
               label: 'Trade',
             ),
+
             BottomNavigationBarItem(
               icon: Icon(Icons.show_chart),
               label: 'Prices',

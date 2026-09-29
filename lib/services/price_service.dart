@@ -1,48 +1,41 @@
-import 'dart:convert';
-import 'package:http/http.dart' as http;
+import 'package:ecommerce_app/services/binance_portfolio_service.dart';
 
+/// Kraken-backed multi-asset price lookup.
+///
+/// Kept for compatibility with existing callers that still import this file.
+/// No CoinGecko request is made here.
 Future<Map<String, double>> fetchLivePrices(List<String> coins) async {
-  if (coins.isEmpty) return {}; // prevent empty API call
+  if (coins.isEmpty) {
+    return {};
+  }
 
-  final coinIds = {
-    'BTC': 'bitcoin',
-    'ETH': 'ethereum',
-    'SOL': 'solana',
-    // Add more mappings as needed
-  };
+  final symbols = coins
+      .map((coin) => coin.trim().toUpperCase())
+      .where((coin) => coin.isNotEmpty)
+      .toSet()
+      .toList();
 
-  final ids = coins
-      .map((c) => coinIds[c] ?? '')
-      .where((id) => id.isNotEmpty)
-      .join(',');
+  if (symbols.isEmpty) {
+    return {};
+  }
 
-  if (ids.isEmpty) return {}; // extra safety
-
-  final url = Uri.parse(
-    'https://api.coingecko.com/api/v3/simple/price?ids=$ids&vs_currencies=usd',
-  );
-
-  final response = await http.get(url);
-  final data = jsonDecode(response.body);
-
-  final prices = <String, double>{};
-  coinIds.forEach((symbol, id) {
-    if (data[id] != null && data[id]['usd'] != null) {
-      prices[symbol] = (data[id]['usd'] as num).toDouble();
-    }
-  });
-
-  return prices;
+  return BinancePortfolioService().fetchCurrentPrices(symbols);
 }
 
 double calculatePortfolioValue(
   Map<String, dynamic> holdings,
   Map<String, double> prices,
 ) {
-  double total = 0;
+  double total = 0.0;
+
   holdings.forEach((coin, amount) {
-    final price = prices[coin] ?? 0;
-    total += (amount as num) * price;
+    final symbol = coin.trim().toUpperCase();
+    final price = prices[symbol] ?? prices[coin] ?? 0.0;
+
+    if (amount is num) {
+      total += amount.toDouble() * price;
+    }
   });
+
   return total;
 }

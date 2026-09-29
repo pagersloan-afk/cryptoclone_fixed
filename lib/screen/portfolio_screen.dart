@@ -1,8 +1,8 @@
 import 'package:ecommerce_app/core/configs/theme/app_colors.dart';
 import 'package:ecommerce_app/models/portfolio_item.dart';
 import 'package:ecommerce_app/presentation/home/widgets/deposit_sheet.dart';
-import 'package:ecommerce_app/services/coin_service.dart';
 import 'package:ecommerce_app/presentation/prices/coin_detail_screen.dart';
+import 'package:ecommerce_app/services/binance_portfolio_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -25,7 +25,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     decimalDigits: 2,
   );
 
-  final double _changePercent = 0.0;
+  double _changePercent = 0.0;
+
+  final BinancePortfolioService _priceService = BinancePortfolioService();
 
   final Map<String, String> coinIds = {
     'BTC': 'bitcoin',
@@ -107,13 +109,45 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   @override
   void initState() {
     super.initState();
+
     _portfolioFuture = _loadPortfolio();
     _ibmFuture = _loadIbmWallet();
+
+    // Load the real 24h change from Kraken.
+    _loadChangePercent();
+  }
+
+  Future<void> _loadChangePercent() async {
+    try {
+      final change = await _priceService.fetch24hChange();
+
+      if (!mounted) return;
+
+      setState(() {
+        _changePercent = change ?? 0.0;
+      });
+
+      debugPrint(
+        '📊 Portfolio screen Kraken 24h change: '
+        '${_changePercent.toStringAsFixed(4)}%',
+      );
+    } catch (e) {
+      debugPrint('❌ Portfolio screen 24h change error: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        _changePercent = 0.0;
+      });
+    }
   }
 
   Future<Map<String, dynamic>> _loadIbmWallet() async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) throw Exception("User not logged in");
+
+    if (userId == null) {
+      throw Exception('User not logged in');
+    }
 
     final doc = await FirebaseFirestore.instance
         .collection('Users')
@@ -124,18 +158,35 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
     print('IBM RAW DATA FOR $userId: $data');
 
-    final balance = (data['ibmWalletBalance'] ?? 0.0).toDouble();
-    final required = (data['ibmRequiredBalance'] ?? 0.0).toDouble();
-    final status = data['ibmStatus'] ?? "Pending";
+    final rawBalance = data['ibmWalletBalance'];
+    final rawRequired = data['ibmRequiredBalance'];
 
-    print('IBM PARSED -> balance=$balance, required=$required, status=$status');
+    final balance = rawBalance is num
+        ? rawBalance.toDouble()
+        : double.tryParse(rawBalance?.toString() ?? '0') ?? 0.0;
 
-    return {"balance": balance, "required": required, "status": status};
+    final required = rawRequired is num
+        ? rawRequired.toDouble()
+        : double.tryParse(rawRequired?.toString() ?? '0') ?? 0.0;
+
+    final status = data['ibmStatus']?.toString() ?? 'Pending';
+
+    print(
+      'IBM PARSED -> '
+      'balance=$balance, '
+      'required=$required, '
+      'status=$status',
+    );
+
+    return {'balance': balance, 'required': required, 'status': status};
   }
 
   Future<List<PortfolioItem>> _loadPortfolio() async {
     final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) throw Exception('User not logged in');
+
+    if (userId == null) {
+      throw Exception('User not logged in');
+    }
 
     final holdingsSnapshot = await FirebaseFirestore.instance
         .collection('Users')
@@ -143,40 +194,86 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         .collection('holdings')
         .get();
 
-    final coins = await CoinService.fetchTopCoins();
+    if (holdingsSnapshot.docs.isEmpty) {
+      print('Portfolio holdings: none');
+      return [];
+    }
 
-    final holdingsMap = {
-      for (var doc in holdingsSnapshot.docs)
-        doc['symbol'].toString().toUpperCase(): (doc['amount'] ?? 0).toDouble(),
-    };
+    final holdings = <Map<String, dynamic>>[];
+
+    final symbols = <String>[];
+
+    for (final doc in holdingsSnapshot.docs) {
+      final data = doc.data();
+
+      final symbol = (data['symbol'] ?? '').toString().trim().toUpperCase();
+
+      if (symbol.isEmpty) {
+        continue;
+      }
+
+      final rawAmount = data['amount'];
+
+      final amount = rawAmount is num
+          ? rawAmount.toDouble()
+          : double.tryParse(rawAmount?.toString() ?? '0') ?? 0.0;
+
+      holdings.add({'symbol': symbol, 'amount': amount});
+
+      if (!symbols.contains(symbol)) {
+        symbols.add(symbol);
+      }
+    }
+
+    if (symbols.isEmpty) {
+      print('Portfolio holdings contained no valid symbols.');
+      return [];
+    }
+
+    print('Portfolio symbols: $symbols');
+
+    Map<String, double> priceMap = {};
+
+    try {
+      priceMap = await _priceService.fetchCurrentPrices(symbols);
+
+      print('Portfolio price map: $priceMap');
+    } catch (e) {
+      print('❌ Portfolio price fetch failed: $e');
+
+      priceMap = {};
+    }
 
     double totalValue = 0.0;
+
     final List<PortfolioItem> items = [];
 
-    for (var coin in coins) {
-      final symbol = coin['symbol'].toString().toUpperCase();
-      final name = coin['name'] ?? symbol;
-      final logoUrl = coin['image'] ?? coin['logo'] ?? '';
-      final price = (coin['price'] ?? 0).toDouble();
-      final amount = holdingsMap[symbol] ?? 0.0;
+    for (final holding in holdings) {
+      final symbol = holding['symbol'] as String;
+
+      final amount = holding['amount'] as double;
+
+      final price = priceMap[symbol] ?? 0.0;
+
       final value = amount * price;
 
       totalValue += value;
 
       items.add(
         PortfolioItem(
-          name: name,
+          name: symbol,
           symbol: symbol,
           amount: amount,
           value: value,
           percent: 0.0,
-          logoUrl: logoUrl,
+          logoUrl: '',
         ),
       );
     }
 
     final List<PortfolioItem> finalItems = items.map((item) {
       final percent = totalValue > 0 ? (item.value / totalValue) * 100 : 0.0;
+
       return PortfolioItem(
         name: item.name,
         symbol: item.symbol,
@@ -188,6 +285,12 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     }).toList();
 
     finalItems.sort((a, b) => b.value.compareTo(a.value));
+
+    print(
+      '💼 Portfolio screen total: '
+      '\$${totalValue.toStringAsFixed(2)}',
+    );
+
     return finalItems;
   }
 
@@ -202,7 +305,9 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   void _navigateToCoinDetail(String symbol) {
     final coinId = coinIds[symbol.toUpperCase()] ?? symbol.toLowerCase();
+
     HapticFeedback.selectionClick();
+
     Navigator.of(context).push(
       PageRouteBuilder(
         pageBuilder: (_, _, _) => CoinDetailScreen(coinId: coinId),
@@ -215,16 +320,103 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   Color _statusColor(String status) {
     switch (status.toLowerCase()) {
-      case "active":
+      case 'active':
         return Colors.greenAccent;
-      case "pending":
+
+      case 'pending':
         return Colors.yellowAccent;
-      case "locked":
-      case "failed":
+
+      case 'locked':
+      case 'failed':
         return Colors.redAccent;
+
       default:
         return Colors.white70;
     }
+  }
+
+  Widget _buildPortfolioError(Object? error) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, color: Colors.redAccent, size: 42),
+            const SizedBox(height: 12),
+            const Text(
+              'Unable to load portfolio',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              error?.toString() ?? 'Unknown error',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white54, fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  _portfolioFuture = _loadPortfolio();
+
+                  _ibmFuture = _loadIbmWallet();
+                });
+
+                _loadChangePercent();
+              },
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildIbmError(Object? error) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(
+              Icons.account_balance_wallet_outlined,
+              color: Colors.redAccent,
+              size: 42,
+            ),
+            const SizedBox(height: 12),
+            const Text(
+              'Unable to load IBM Wallet',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              error?.toString() ?? 'Unknown error',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white54, fontSize: 13),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton(
+              onPressed: () {
+                setState(() {
+                  _ibmFuture = _loadIbmWallet();
+                });
+              },
+              child: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   @override
@@ -249,27 +441,39 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       body: FutureBuilder<List<PortfolioItem>>(
         future: _portfolioFuture,
         builder: (context, snapshot) {
-          if (!snapshot.hasData) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          final items = snapshot.data!;
-          final totalValue = items.fold(0.0, (sum, i) => sum + i.value);
+          if (snapshot.hasError) {
+            return _buildPortfolioError(snapshot.error);
+          }
+
+          final items = snapshot.data ?? [];
+
+          final totalValue = items.fold(0.0, (sum, item) => sum + item.value);
 
           return FutureBuilder<Map<String, dynamic>>(
             future: _ibmFuture,
             builder: (context, ibmSnap) {
-              if (!ibmSnap.hasData) {
+              if (ibmSnap.connectionState == ConnectionState.waiting) {
                 return const Center(child: CircularProgressIndicator());
               }
 
-              final ibm = ibmSnap.data!;
-              final ibmBalance = ibm["balance"];
-              final ibmRequired = ibm["required"];
-              final ibmStatus = ibm["status"];
+              if (ibmSnap.hasError) {
+                return _buildIbmError(ibmSnap.error);
+              }
+
+              final ibm = ibmSnap.data ?? {};
+
+              final ibmBalance = (ibm['balance'] as num?)?.toDouble() ?? 0.0;
+
+              final ibmRequired = (ibm['required'] as num?)?.toDouble() ?? 0.0;
+
+              final ibmStatus = ibm['status']?.toString() ?? 'Pending';
 
               final progress = ibmRequired > 0
-                  ? (ibmBalance / ibmRequired)
+                  ? (ibmBalance / ibmRequired).clamp(0.0, 1.0)
                   : 0.0;
 
               return Center(
@@ -302,8 +506,14 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                               ),
                             ),
                             const SizedBox(height: 4),
+
+                            // -------------------------------
+                            // REAL KRAKEN 24H CHANGE
+                            // -------------------------------
                             Text(
-                              '${_changePercent >= 0 ? '+' : ''}${_changePercent.toStringAsFixed(2)}% Past 24h',
+                              '${_changePercent >= 0 ? '+' : ''}'
+                              '${_changePercent.toStringAsFixed(2)}%'
+                              ' Past 24h',
                               style: TextStyle(
                                 color: _changePercent >= 0
                                     ? Colors.greenAccent
@@ -312,20 +522,25 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                 fontWeight: FontWeight.w500,
                               ),
                             ),
+
                             const SizedBox(height: 16),
+
                             Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Text(
-                                  'Available: ${currencyFormatter.format(totalValue)}',
+                                  'Available: '
+                                  '${currencyFormatter.format(totalValue)}',
                                   style: const TextStyle(color: Colors.white70),
                                 ),
                                 Text(
-                                  'On Order: ${currencyFormatter.format(0.00)}',
+                                  'On Order: '
+                                  '${currencyFormatter.format(0.00)}',
                                   style: const TextStyle(color: Colors.white70),
                                 ),
                               ],
                             ),
+
                             const SizedBox(height: 24),
 
                             // -------------------------------
@@ -358,7 +573,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                   ),
                                   const SizedBox(height: 6),
                                   Text(
-                                    'Status: $ibmStatus',
+                                    'Status: '
+                                    '$ibmStatus',
                                     style: TextStyle(
                                       color: _statusColor(ibmStatus),
                                       fontSize: 14,
@@ -366,8 +582,6 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                     ),
                                   ),
                                   const SizedBox(height: 12),
-
-                                  // PROGRESS BAR (kept)
                                   ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: LinearProgressIndicator(
@@ -389,6 +603,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       }
 
                       final item = items[index - 1];
+
                       return InkWell(
                         onTap: () => _navigateToCoinDetail(item.symbol),
                         borderRadius: BorderRadius.circular(12),
@@ -406,7 +621,17 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                     errorBuilder: (_, _, _) =>
                                         const Icon(Icons.error, size: 32),
                                   ),
+                                )
+                              else
+                                const Padding(
+                                  padding: EdgeInsets.only(right: 12),
+                                  child: Icon(
+                                    Icons.currency_bitcoin,
+                                    size: 32,
+                                    color: Colors.white54,
+                                  ),
                                 ),
+
                               Expanded(
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,11 +653,13 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                                   ],
                                 ),
                               ),
+
                               Column(
                                 crossAxisAlignment: CrossAxisAlignment.end,
                                 children: [
                                   Text(
-                                    '${item.amount.toStringAsFixed(2)} ${item.symbol}',
+                                    '${item.amount.toStringAsFixed(2)} '
+                                    '${item.symbol}',
                                     style: const TextStyle(
                                       color: Colors.white70,
                                       fontSize: 13,

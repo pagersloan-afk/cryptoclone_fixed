@@ -1,7 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:ecommerce_app/models/portfolio_item.dart';
 import 'package:ecommerce_app/presentation/home/widgets/portfolio_card.dart';
-import 'package:ecommerce_app/services/coin_service.dart';
+import 'package:ecommerce_app/services/binance_portfolio_service.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
@@ -27,6 +27,8 @@ class LivePortfolioCard extends StatefulWidget {
 class _LivePortfolioCardState extends State<LivePortfolioCard> {
   late Stream<List<PortfolioItem>> _portfolioStream;
 
+  final BinancePortfolioService _priceService = BinancePortfolioService();
+
   @override
   void initState() {
     super.initState();
@@ -35,64 +37,105 @@ class _LivePortfolioCardState extends State<LivePortfolioCard> {
 
   Stream<List<PortfolioItem>> _streamPortfolio() async* {
     final userId = FirebaseAuth.instance.currentUser?.uid;
-    if (userId == null) throw Exception('User not logged in');
 
-    final coins = await CoinService.fetchTopCoins();
-    final priceMap = {
-      for (var coin in coins)
-        coin['symbol'].toString().toUpperCase(): (coin['price'] ?? 0)
-            .toDouble(),
-    };
-    final logoMap = {
-      for (var coin in coins)
-        coin['symbol'].toString().toUpperCase():
-            coin['image'] ?? coin['logo'] ?? '',
-    };
+    if (userId == null) {
+      throw Exception('User not logged in');
+    }
 
-    yield* FirebaseFirestore.instance
+    final holdingsStream = FirebaseFirestore.instance
         .collection('Users')
         .doc(userId)
         .collection('holdings')
-        .snapshots()
-        .map((snapshot) {
-          double totalValue = 0.0;
-          final List<PortfolioItem> items = [];
+        .snapshots();
 
-          for (var doc in snapshot.docs) {
-            final data = doc.data();
-            final symbol = (data['symbol'] ?? '').toString().toUpperCase();
-            final amount = (data['amount'] ?? 0).toDouble();
-            final price = priceMap[symbol] ?? 0.0;
-            final value = amount * price;
+    await for (final snapshot in holdingsStream) {
+      try {
+        if (snapshot.docs.isEmpty) {
+          yield [];
+          continue;
+        }
 
-            totalValue += value;
+        final symbols = <String>[];
 
-            items.add(
-              PortfolioItem(
-                name: symbol,
-                symbol: symbol,
-                amount: amount,
-                value: value,
-                percent: 0.0,
-                logoUrl: logoMap[symbol] ?? '',
-              ),
-            );
+        final holdings = snapshot.docs.map((doc) {
+          final data = doc.data();
+
+          final symbol = (data['symbol'] ?? '').toString().toUpperCase();
+
+          final rawAmount = data['amount'];
+
+          final amount = rawAmount is num
+              ? rawAmount.toDouble()
+              : double.tryParse(rawAmount?.toString() ?? '0') ?? 0.0;
+
+          if (symbol.isNotEmpty && !symbols.contains(symbol)) {
+            symbols.add(symbol);
           }
 
-          return items.map((item) {
-            final percent = totalValue > 0
-                ? (item.value / totalValue) * 100
-                : 0.0;
-            return PortfolioItem(
-              name: item.name,
-              symbol: item.symbol,
-              amount: item.amount,
-              value: item.value,
-              percent: percent,
-              logoUrl: item.logoUrl,
-            );
-          }).toList()..sort((a, b) => b.value.compareTo(a.value));
-        });
+          return {'symbol': symbol, 'amount': amount};
+        }).toList();
+
+        if (symbols.isEmpty) {
+          yield [];
+          continue;
+        }
+
+        final priceMap = await _priceService.fetchCurrentPrices(symbols);
+
+        double totalValue = 0.0;
+        final List<PortfolioItem> items = [];
+
+        for (final holding in holdings) {
+          final symbol = holding['symbol'] as String;
+          final amount = holding['amount'] as double;
+
+          final price = priceMap[symbol] ?? 0.0;
+          final value = amount * price;
+
+          totalValue += value;
+
+          items.add(
+            PortfolioItem(
+              name: symbol,
+              symbol: symbol,
+              amount: amount,
+              value: value,
+              percent: 0.0,
+              logoUrl: '',
+            ),
+          );
+        }
+
+        final result = items.map((item) {
+          final percent = totalValue > 0
+              ? (item.value / totalValue) * 100
+              : 0.0;
+
+          return PortfolioItem(
+            name: item.name,
+            symbol: item.symbol,
+            amount: item.amount,
+            value: item.value,
+            percent: percent,
+            logoUrl: item.logoUrl,
+          );
+        }).toList();
+
+        result.sort((a, b) => b.value.compareTo(a.value));
+
+        print(
+          '🏠 Home portfolio total: '
+          '\$${totalValue.toStringAsFixed(2)}',
+        );
+
+        yield result;
+      } catch (e) {
+        print('❌ Error loading Home portfolio: $e');
+
+        // Keep the Firestore stream alive if the price request fails.
+        continue;
+      }
+    }
   }
 
   @override
@@ -121,7 +164,9 @@ class _LivePortfolioCardState extends State<LivePortfolioCard> {
         }
 
         final items = snapshot.data!;
-        final totalValue = items.fold(0.0, (sum, i) => sum + i.value);
+
+        final totalValue = items.fold(0.0, (sum, item) => sum + item.value);
+
         final topAsset = items.first;
 
         return PortfolioCard(

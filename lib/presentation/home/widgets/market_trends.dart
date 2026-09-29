@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ecommerce_app/services/shared_coingecko_service.dart';
+import 'package:ecommerce_app/services/binance_portfolio_service.dart';
 import 'package:shimmer/shimmer.dart';
 
 // Export state for GlobalKey usage
@@ -15,18 +15,96 @@ class MarketTrends extends StatefulWidget {
 class _MarketTrendsState extends State<MarketTrends> {
   // Public method for parent refresh
   Future<void> refreshCoins() => _refreshCoins();
+
+  final BinancePortfolioService _priceService = BinancePortfolioService();
+
   late Future<List<Map<String, dynamic>>> _futureCoins;
+
+  // Keep the same market-mover concept while using Kraken.
+  //
+  // These are the assets previously displayed by the old market service.
+  // MATIC has transitioned to POL, so POL is used for the current asset.
+  static const List<Map<String, String>> _marketAssets = [
+    {
+      'name': 'Bitcoin',
+      'symbol': 'BTC',
+      'image':
+          'https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/btc.png',
+    },
+    {
+      'name': 'Ethereum',
+      'symbol': 'ETH',
+      'image':
+          'https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/eth.png',
+    },
+    {
+      'name': 'Solana',
+      'symbol': 'SOL',
+      'image':
+          'https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/sol.png',
+    },
+    {
+      'name': 'Polygon',
+      'symbol': 'POL',
+      'image':
+          'https://raw.githubusercontent.com/spothq/cryptocurrency-icons/master/128/color/pol.png',
+    },
+  ];
 
   @override
   void initState() {
     super.initState();
-    _futureCoins = SharedCoinGeckoService().getTopCoins();
+    _futureCoins = _loadMarketCoins();
+  }
+
+  Future<List<Map<String, dynamic>>> _loadMarketCoins() async {
+    try {
+      final symbols = _marketAssets.map((asset) => asset['symbol']!).toList();
+
+      final prices = await _priceService.fetchCurrentPrices(symbols);
+
+      final List<Map<String, dynamic>> coins = [];
+
+      for (final asset in _marketAssets) {
+        final symbol = asset['symbol']!;
+        final price = prices[symbol] ?? 0.0;
+
+        // The existing BinancePortfolioService currently exposes
+        // BTC 24h change. Keep that value where available.
+        double change = 0.0;
+
+        if (symbol == 'BTC') {
+          change = await _priceService.fetch24hChange() ?? 0.0;
+        }
+
+        // Only include assets for which Kraken returned a valid price.
+        if (price <= 0) {
+          continue;
+        }
+
+        coins.add({
+          'name': asset['name']!,
+          'symbol': symbol,
+          'price': price,
+          'change': change,
+          'image': asset['image']!,
+        });
+      }
+
+      return coins;
+    } catch (e) {
+      debugPrint('Error loading Kraken market movers: $e');
+      return [];
+    }
   }
 
   Future<void> _refreshCoins() async {
+    if (!mounted) return;
+
     setState(() {
-      _futureCoins = SharedCoinGeckoService().getTopCoins();
+      _futureCoins = _loadMarketCoins();
     });
+
     await _futureCoins;
   }
 
@@ -85,6 +163,7 @@ class _MarketTrendsState extends State<MarketTrends> {
               builder: (context, snapshot) {
                 final isLoading =
                     snapshot.connectionState == ConnectionState.waiting;
+
                 final hasError =
                     snapshot.hasError ||
                     !snapshot.hasData ||
@@ -102,6 +181,7 @@ class _MarketTrendsState extends State<MarketTrends> {
                 }
 
                 final coins = snapshot.data!;
+
                 return SizedBox(
                   height: 130,
                   child: ListView.builder(
@@ -109,7 +189,11 @@ class _MarketTrendsState extends State<MarketTrends> {
                     itemCount: coins.length,
                     itemBuilder: (context, index) {
                       final coin = coins[index];
-                      final isUp = (coin['change'] ?? 0) >= 0;
+
+                      final change =
+                          (coin['change'] as num?)?.toDouble() ?? 0.0;
+
+                      final isUp = change >= 0;
 
                       return Container(
                         width: 120,
@@ -122,21 +206,30 @@ class _MarketTrendsState extends State<MarketTrends> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Image.network(coin['image'], width: 32, height: 32),
+                            Image.network(
+                              coin['image'] as String,
+                              width: 32,
+                              height: 32,
+                              errorBuilder: (_, _, _) => const Icon(
+                                Icons.currency_bitcoin,
+                                size: 32,
+                                color: Colors.white70,
+                              ),
+                            ),
                             const SizedBox(height: 8),
                             Text(
-                              coin['symbol'].toUpperCase(),
+                              coin['symbol'].toString().toUpperCase(),
                               style: const TextStyle(
                                 fontWeight: FontWeight.bold,
                                 color: Colors.white,
                               ),
                             ),
                             Text(
-                              '\$${coin['price'].toString()}',
+                              '\$${(coin['price'] as num).toStringAsFixed(2)}',
                               style: const TextStyle(color: Colors.white70),
                             ),
                             Text(
-                              '${coin['change'].toStringAsFixed(2)}%',
+                              '${change.toStringAsFixed(2)}%',
                               style: TextStyle(
                                 color: isUp
                                     ? Colors.greenAccent
