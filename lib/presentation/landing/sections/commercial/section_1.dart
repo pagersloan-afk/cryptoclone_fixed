@@ -45,7 +45,7 @@ class CommercialHeroBanner extends StatelessWidget {
                 : CrossAxisAlignment.start,
             children: [
               Text(
-                "IGEG LLC Vantage℠",
+                "INVESTORS SOLUTION LLC Vantage℠",
                 textAlign: isMobile ? TextAlign.center : TextAlign.start,
                 style: TextStyle(
                   fontFamily: 'Inter',
@@ -134,7 +134,8 @@ class CommercialInsightsSection extends StatelessWidget {
       {
         "img": "assets/images/charlie-scharf.jpg",
         "title": "Charlie Scharf featured in Fortune",
-        "desc": "The CEO discusses IGEG LLC’s comeback and the role of CIB.",
+        "desc":
+            "The CEO discusses INVESTORS SOLUTION LLC’s comeback and the role of CIB.",
         "link": "Read the story >",
       },
       {
@@ -149,7 +150,7 @@ class CommercialInsightsSection extends StatelessWidget {
         "img": "assets/images/deal-feature.jpeg",
         "title": "Deal Feature",
         "desc":
-            "Mergers & Acquisitions\nPNC Financial Services Group, Inc to acquire FirstBank Holding Company\nValue: \$4.1 billion\nAdvisory: IGEG LLC acted as Financial Advisor to PNC\nDate: September 2025",
+            "Mergers & Acquisitions\nPNC Financial Services Group, Inc to acquire FirstBank Holding Company\nValue: \$4.1 billion\nAdvisory: INVESTORS SOLUTION LLC acted as Financial Advisor to PNC\nDate: September 2025",
         "link": "Read press release >",
         "link2": "See more deals >",
       },

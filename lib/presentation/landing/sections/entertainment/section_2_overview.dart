@@ -17,7 +17,7 @@ class EntertainmentOverviewSection extends StatelessWidget {
           ),
           SizedBox(height: 20),
           Text(
-            "IGEG Vault provides structured financing for film production, entertainment ventures, "
+            "INVESTORS SOLUTION LLC provides structured financing for film production, entertainment ventures, "
             "studio development, and international event projects. Our team works with producers, "
             "directors, studios, and entertainment companies to structure capital solutions that "
             "support production, distribution, and global expansion.",

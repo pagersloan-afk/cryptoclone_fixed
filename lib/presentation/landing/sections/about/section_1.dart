@@ -238,7 +238,7 @@ class CareerPromoSection extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         Text(
-          "Wherever you may be on your journey, discover your sweet spot at IGEG.",
+          "Wherever you may be on your journey, discover your sweet spot at INVESTORS SOLUTION LLC.",
           textAlign: isMobile ? TextAlign.center : TextAlign.start,
           style: TextStyle(
             fontFamily: 'Inter',

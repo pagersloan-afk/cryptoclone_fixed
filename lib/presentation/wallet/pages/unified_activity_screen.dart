@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 
 class UnifiedActivityScreen extends StatefulWidget {
   final String userId;
+
   const UnifiedActivityScreen({super.key, required this.userId});
 
   @override
@@ -25,9 +26,49 @@ class _UnifiedActivityScreenState extends State<UnifiedActivityScreen> {
   @override
   void initState() {
     super.initState();
+    _initializeActivity();
+  }
+
+  void _initializeActivity() {
     _allActivity = ExchangeService.getUnifiedActivity(widget.userId);
     _exchangeStream = ExchangeService.getExchangeHistory(widget.userId);
     _transactionStream = ExchangeService.getTransactionHistory(widget.userId);
+  }
+
+  void _retryAllActivity() {
+    setState(() {
+      _initializeActivity();
+    });
+  }
+
+  double _asDouble(dynamic value) {
+    if (value is num) return value.toDouble();
+    return double.tryParse(value?.toString() ?? '') ?? 0.0;
+  }
+
+  DateTime _asDateTime(dynamic value) {
+    if (value is Timestamp) return value.toDate().toLocal();
+    if (value is DateTime) return value.toLocal();
+    if (value is String) {
+      return DateTime.tryParse(value)?.toLocal() ?? DateTime.now();
+    }
+    return DateTime.now();
+  }
+
+  String _formatDate(dynamic value) {
+    if (value == null) return 'Date unavailable';
+
+    final date = _asDateTime(value);
+    return DateFormat('MMM d, yyyy • h:mm a').format(date);
+  }
+
+  String _formatAmount(dynamic value) {
+    return _usdFormat.format(_asDouble(value));
+  }
+
+  String _stringValue(dynamic value, {String fallback = ''}) {
+    if (value == null) return fallback;
+    return value.toString();
   }
 
   @override
@@ -41,6 +82,13 @@ class _UnifiedActivityScreenState extends State<UnifiedActivityScreen> {
           backgroundColor: Colors.transparent,
           elevation: 0,
           centerTitle: true,
+          actions: [
+            IconButton(
+              tooltip: 'Refresh activity',
+              onPressed: _retryAllActivity,
+              icon: const Icon(Icons.refresh),
+            ),
+          ],
           bottom: const TabBar(
             tabs: [
               Tab(text: 'All'),
@@ -64,18 +112,18 @@ class _UnifiedActivityScreenState extends State<UnifiedActivityScreen> {
     return FutureBuilder<List<Map<String, dynamic>>>(
       future: _allActivity,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
+        if (snapshot.hasError) {
+          return _buildError('Could not load activity', snapshot.error);
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final activities = snapshot.data!;
+        final activities = snapshot.data ?? [];
+
         if (activities.isEmpty) {
-          return const Center(
-            child: Text(
-              'No activity found',
-              style: TextStyle(color: Colors.white70),
-            ),
-          );
+          return _buildEmptyState();
         }
 
         return ListView.builder(
@@ -83,22 +131,32 @@ class _UnifiedActivityScreenState extends State<UnifiedActivityScreen> {
           itemCount: activities.length,
           itemBuilder: (context, index) {
             final data = activities[index];
-            final timestamp = (data['timestamp'] as Timestamp).toDate();
-            final source = data['source'];
-            final amount = _usdFormat.format(data['amount']);
+
+            final source = _stringValue(data['source']);
+            final amount = _formatAmount(data['amount']);
+            final timestamp = _asDateTime(data['timestamp']);
 
             String title;
+
             if (source == 'exchange') {
-              title =
-                  '$amount ${data['from']} → ${data['received']} ${data['to']}';
+              final from = _stringValue(data['from']);
+              final received = _stringValue(data['received']);
+              final to = _stringValue(data['to']);
+
+              title = '$amount $from → $received $to';
             } else {
-              final type = data['type'];
+              final type = _stringValue(data['type']).toLowerCase();
+
               if (type == 'send') {
-                title = 'Sent $amount to ${data['recipient']}';
+                final recipient = _stringValue(
+                  data['recipient'],
+                  fallback: 'recipient',
+                );
+                title = 'Sent $amount to $recipient';
               } else if (type == 'deposit') {
                 title = 'Deposited $amount';
               } else {
-                title = 'Unknown transaction';
+                title = 'Transaction: $amount';
               }
             }
 
@@ -113,18 +171,18 @@ class _UnifiedActivityScreenState extends State<UnifiedActivityScreen> {
     return StreamBuilder<QuerySnapshot>(
       stream: stream,
       builder: (context, snapshot) {
-        if (!snapshot.hasData) {
+        if (snapshot.hasError) {
+          return _buildError('Could not load $source history', snapshot.error);
+        }
+
+        if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final docs = snapshot.data!.docs;
+        final docs = snapshot.data?.docs ?? [];
+
         if (docs.isEmpty) {
-          return const Center(
-            child: Text(
-              'No activity found',
-              style: TextStyle(color: Colors.white70),
-            ),
-          );
+          return _buildEmptyState();
         }
 
         return ListView.builder(
@@ -132,21 +190,31 @@ class _UnifiedActivityScreenState extends State<UnifiedActivityScreen> {
           itemCount: docs.length,
           itemBuilder: (context, index) {
             final data = docs[index].data() as Map<String, dynamic>;
-            final timestamp = (data['timestamp'] as Timestamp).toDate();
-            final amount = _usdFormat.format(data['amount']);
+
+            final amount = _formatAmount(data['amount']);
+            final timestamp = _asDateTime(data['timestamp']);
 
             String title;
+
             if (source == 'exchange') {
-              title =
-                  '$amount ${data['from']} → ${data['received']} ${data['to']}';
+              final from = _stringValue(data['from']);
+              final received = _stringValue(data['received']);
+              final to = _stringValue(data['to']);
+
+              title = '$amount $from → $received $to';
             } else {
-              final type = data['type'];
+              final type = _stringValue(data['type']).toLowerCase();
+
               if (type == 'send') {
-                title = 'Sent $amount to ${data['recipient']}';
+                final recipient = _stringValue(
+                  data['recipient'],
+                  fallback: 'recipient',
+                );
+                title = 'Sent $amount to $recipient';
               } else if (type == 'deposit') {
                 title = 'Deposited $amount';
               } else {
-                title = 'Unknown transaction';
+                title = 'Transaction: $amount';
               }
             }
 
@@ -157,14 +225,62 @@ class _UnifiedActivityScreenState extends State<UnifiedActivityScreen> {
     );
   }
 
+  Widget _buildError(String heading, Object? error) {
+    return Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Icon(Icons.error_outline, color: Colors.redAccent, size: 42),
+            const SizedBox(height: 12),
+            Text(
+              heading,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: Colors.white,
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              error?.toString() ?? 'An unknown error occurred.',
+              textAlign: TextAlign.center,
+              style: const TextStyle(color: Colors.white70, fontSize: 12),
+            ),
+            const SizedBox(height: 16),
+            ElevatedButton.icon(
+              onPressed: _retryAllActivity,
+              icon: const Icon(Icons.refresh),
+              label: const Text('Retry'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState() {
+    return const Center(
+      child: Text('No activity found', style: TextStyle(color: Colors.white70)),
+    );
+  }
+
   Widget _buildCard(String title, String source, DateTime timestamp) {
+    final sourceLabel = source.isEmpty ? 'ACTIVITY' : source.toUpperCase();
+
     return Card(
       color: const Color(0xFF1D1E33),
       margin: const EdgeInsets.only(bottom: 12),
       child: ListTile(
+        leading: Icon(
+          source == 'exchange' ? Icons.currency_exchange : Icons.swap_horiz,
+          color: Colors.white70,
+        ),
         title: Text(title, style: const TextStyle(color: Colors.white)),
         subtitle: Text(
-          '${source.toUpperCase()} | ${timestamp.toLocal()}',
+          '$sourceLabel | ${_formatDate(timestamp)}',
           style: const TextStyle(color: Colors.white70),
         ),
       ),

@@ -7,19 +7,64 @@ import 'package:firebase_auth/firebase_auth.dart';
 
 class ActivityWidget extends StatelessWidget {
   final bool showAll;
+
   const ActivityWidget({super.key, this.showAll = false});
+
+  String _asString(dynamic value, {String fallback = ''}) {
+    if (value == null) return fallback;
+    return value.toString();
+  }
+
+  String _formatAmount(dynamic value) {
+    if (value == null) return '\$0.00';
+
+    final amount = double.tryParse(value.toString());
+
+    if (amount == null) return value.toString();
+
+    return '\$${amount.toStringAsFixed(2)}';
+  }
+
+  DateTime? _asDateTime(dynamic value) {
+    if (value is Timestamp) return value.toDate();
+    if (value is DateTime) return value;
+
+    if (value is String) {
+      return DateTime.tryParse(value);
+    }
+
+    return null;
+  }
 
   @override
   Widget build(BuildContext context) {
     final uid = FirebaseAuth.instance.currentUser?.uid ?? '';
 
-    return StreamBuilder<QuerySnapshot>(
+    if (uid.isEmpty) {
+      return const Center(
+        child: Text(
+          'Please sign in to view activity.',
+          style: TextStyle(color: Colors.white70),
+        ),
+      );
+    }
+
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
       stream: FirebaseFirestore.instance
           .collection('Transactions')
           .where('userId', isEqualTo: uid)
           .orderBy('timestamp', descending: true)
           .snapshots(),
       builder: (context, snapshot) {
+        if (snapshot.hasError) {
+          return Center(
+            child: Text(
+              'Could not load activity: ${snapshot.error}',
+              style: const TextStyle(color: Colors.redAccent),
+            ),
+          );
+        }
+
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
@@ -34,13 +79,14 @@ class ActivityWidget extends StatelessWidget {
         }
 
         final allTransactions = snapshot.data!.docs.map((doc) {
-          final data = doc.data() as Map<String, dynamic>;
+          final data = doc.data();
+
           return model.Transaction(
-            type: data['type'] ?? '',
-            label: data['label'] ?? '',
-            date: data['date'] ?? '',
-            amount: data['amount'] ?? '',
-            timestamp: data['timestamp']?.toDate(),
+            type: _asString(data['type'], fallback: 'Transaction'),
+            label: _asString(data['label'], fallback: 'Transaction'),
+            date: _asString(data['date']),
+            amount: _formatAmount(data['amount']),
+            timestamp: _asDateTime(data['timestamp']),
           );
         }).toList();
 

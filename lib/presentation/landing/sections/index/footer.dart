@@ -69,7 +69,7 @@ class PremiumFooter extends StatelessWidget {
               const SizedBox(height: 12),
               _paragraph(
                 context,
-                "Investment and insurance products are offered through IGEG LLC Advisors, a non-bank affiliate of Investors Solution LLC.",
+                "Investment and insurance products are offered through  Advisors, a non-bank affiliate of Investors Solution LLC.",
                 isMobile,
               ),
 
@@ -110,7 +110,7 @@ class PremiumFooter extends StatelessWidget {
                         ),
                         _paragraph(
                           context,
-                          "© 2025 IGEG LLC. All rights reserved. Member FDIC. Equal Housing Lender",
+                          "© 2025 . All rights reserved. Member FDIC. Equal Housing Lender",
                           isMobile,
                         ),
                         const SizedBox(height: 12),
@@ -137,7 +137,7 @@ class PremiumFooter extends StatelessWidget {
                               ),
                               _paragraph(
                                 context,
-                                "© 2025 IGEG LLC. All rights reserved. Member FDIC. Equal Housing Lender",
+                                "© 2023 INVESTORS SOLUTION LLC. All rights reserved. Member FDIC. Equal Housing Lender",
                                 isMobile,
                               ),
                             ],

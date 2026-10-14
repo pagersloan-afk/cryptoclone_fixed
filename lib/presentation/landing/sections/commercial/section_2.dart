@@ -13,7 +13,7 @@ class StrategyInsightsSection extends StatelessWidget {
         "img": "assets/images/bridge-report.jpg",
         "title": "Investment Strategy update",
         "desc":
-            "Weekly market insights and possible impacts on investors from IGEG LLC Investment Institute.",
+            "Weekly market insights and possible impacts on investors from INVESTORS SOLUTION LLC Investment Institute.",
         "button": "Get the report",
       },
       {
@@ -134,7 +134,7 @@ class BenefitsResourcesSection extends StatelessWidget {
         "img": "assets/images/digital-assets.jpg",
         "title": "Understanding digital assets",
         "desc":
-            "IGEG LLC Investment Institute provides an overview of what digital assets are and their importance to the digital future.",
+            "INVESTORS SOLUTION LLC Investment Institute provides an overview of what digital assets are and their importance to the digital future.",
         "button": "Learn more",
       },
     ];

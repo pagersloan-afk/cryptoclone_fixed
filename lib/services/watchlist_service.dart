@@ -40,24 +40,23 @@ class WatchlistService {
 
       final prices = await _priceService.fetchCurrentPrices(symbols);
 
+      // Use the same public Kraken 24h implementation for every asset.
+      final changes = await Future.wait(
+        symbols.map((symbol) => _priceService.fetch24hChangeForSymbol(symbol)),
+      );
+
       final List<Map<String, dynamic>> result = [];
 
-      for (final asset in assets) {
+      for (var i = 0; i < assets.length; i++) {
+        final asset = assets[i];
         final symbol = asset['symbol']!;
         final price = prices[symbol] ?? 0.0;
+        final change = changes[i] ?? 0.0;
 
         // Do not display an asset when Kraken could not return
         // a valid price.
         if (price <= 0) {
           continue;
-        }
-
-        double change = 0.0;
-
-        // The current shared Kraken service exposes BTC's 24h
-        // percentage change.
-        if (symbol == 'BTC') {
-          change = await _priceService.fetch24hChange() ?? 0.0;
         }
 
         result.add({

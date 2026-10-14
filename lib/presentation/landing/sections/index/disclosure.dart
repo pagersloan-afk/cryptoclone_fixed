@@ -51,7 +51,7 @@ class DisclosureSection extends StatelessWidget {
                 ),
                 _disclosureItem(
                   context,
-                  "Zero account minimums and zero account fees apply to retail brokerage accounts only. Expenses charged by investments (e.g., funds, managed accounts, and certain HSAs) and commissions, interest charges, or other expenses for transactions may still apply. See igegllc.com/commissions for further details.",
+                  "Zero account minimums and zero account fees apply to retail brokerage accounts only. Expenses charged by investments (e.g., funds, managed accounts, and certain HSAs) and commissions, interest charges, or other expenses for transactions may still apply. See igegvault.com/commissions for further details.",
                   3,
                   isMobile,
                 ),
@@ -69,11 +69,14 @@ class DisclosureSection extends StatelessWidget {
               isMobile,
             ),
             _paragraph(
-              "IGEG and the IGEG Investments logo are registered service marks of IGEG LLC.",
+              "IGEG and the IGEG Investments logo are registered service marks of INVESTORS SOLUTION LLC.",
               isMobile,
             ),
             _paragraph("Images are for illustrative purposes only.", isMobile),
-            _paragraph("© 2025 IGEG LLC. All rights reserved.", isMobile),
+            _paragraph(
+              "© 2023 INVESTORS SOLUTION LLC. All rights reserved.",
+              isMobile,
+            ),
             _paragraph(
               "IGEG Brokerage Services LLC, Member NYSE, SIPC, PO Box 1612 Southampton, New York 11969, United States.",
               isMobile,

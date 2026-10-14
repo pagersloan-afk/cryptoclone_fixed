@@ -41,7 +41,7 @@ class HomebuyingPromoSection extends StatelessWidget {
                 imageAsset: "assets/icons/search.png",
                 title: "Shop for homes",
                 description:
-                    "Access exclusive real estate tools for IGEG LLC’s customers.",
+                    "Access exclusive real estate tools for INVESTORS SOLUTION LLC’s customers.",
                 linkText: "Start home shopping >",
                 route: "/tools/home-search",
               ),

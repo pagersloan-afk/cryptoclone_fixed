@@ -42,7 +42,7 @@ class HeaderSection extends StatelessWidget {
                             Navigator.pushNamed(context, '/landing');
                           },
                           child: const Text(
-                            'INVESTORS SOLUTION LLC (IGEG)',
+                            'INVESTORS SOLUTION LLC',
                             style: TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.bold,
@@ -101,7 +101,7 @@ class HeaderSection extends StatelessWidget {
                         Navigator.pushNamed(context, '/landing');
                       },
                       child: const Text(
-                        'INVESTORS SOLUTION LLC (IGEG)',
+                        'INVESTORS SOLUTION LLC',
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,

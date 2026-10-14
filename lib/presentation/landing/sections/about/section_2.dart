@@ -27,13 +27,13 @@ class AdditionalCardsSection extends StatelessWidget {
             imagePath: "assets/icons/news-icon.png",
             title: "News Releases",
             description:
-                "Keeping you informed with the latest updates from IGEG.",
+                "Keeping you informed with the latest updates from INVESTORS SOLUTION LLC.",
             linkText: "Learn more >",
             linkRoute: "/about/news",
           ),
           AdditionalCard(
             imagePath: "assets/icons/stories-icon.png",
-            title: "IGEG Stories",
+            title: "INVESTORS SOLUTION LLC Stories",
             description:
                 "Expert tips, real stories, and customer spotlights to empower communities and spark ideas.",
             linkText: "Get inspired >",
@@ -197,7 +197,7 @@ class PremiumFooter extends StatelessWidget {
       {"label": "Terms of Use", "route": "/terms"},
       {"label": "Report Fraud", "route": "/fraud"},
       {"label": "Sitemap", "route": "/sitemap"},
-      {"label": "About IGEG", "route": "/about"},
+      {"label": "About INVESTORS SOLUTION LLC", "route": "/about"},
       {"label": "Careers", "route": "/careers"},
       {"label": "Accessibility", "route": "/accessibility"},
     ];
@@ -236,7 +236,7 @@ class PremiumFooter extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            "© 2026 IGEG Vault. All rights reserved.",
+            "© 2023 INVESTORS SOLUTION LLC. All rights reserved.",
             textAlign: TextAlign.center,
             style: TextStyle(
               fontFamily: 'Inter',

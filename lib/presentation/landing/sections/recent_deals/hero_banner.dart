@@ -48,7 +48,7 @@ class HeroBannerSection extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    "Recent Closings by IGEG Vault",
+                    "Recent Closings by INVESTORS SOLUTION LLC",
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                     textAlign: TextAlign.center,
                   ),

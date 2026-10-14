@@ -83,56 +83,12 @@ class BinancePortfolioService {
     return prices;
   }
 
+  /// Backward-compatible BTC 24h change method.
+  ///
+  /// Existing callers can continue using fetch24hChange(), while
+  /// asset-specific callers should use fetch24hChangeForSymbol(symbol).
   Future<double?> fetch24hChange() async {
-    const url = 'https://api.kraken.com/0/public/Ticker?pair=XBTUSD';
-
-    print('🔍 Fetching BTC 24h change from Kraken: $url');
-
-    try {
-      final response = await http
-          .get(Uri.parse(url))
-          .timeout(const Duration(seconds: 10));
-
-      print('📡 Kraken BTC status: ${response.statusCode}');
-
-      if (response.statusCode != 200) {
-        return null;
-      }
-
-      final decoded = jsonDecode(response.body);
-
-      if (decoded is! Map<String, dynamic>) return null;
-
-      final error = decoded['error'];
-      if (error is List && error.isNotEmpty) return null;
-
-      final result = decoded['result'];
-      if (result is! Map || result.isEmpty) return null;
-
-      final ticker = result.values.first;
-      if (ticker is! Map) return null;
-
-      final open = double.tryParse(ticker['o']?.toString() ?? '');
-      final closeList = ticker['c'];
-
-      if (open == null ||
-          open == 0 ||
-          closeList is! List ||
-          closeList.isEmpty) {
-        return null;
-      }
-
-      final close = double.tryParse(closeList.first.toString());
-      if (close == null) return null;
-
-      final change = ((close - open) / open) * 100;
-
-      print('📈 BTC 24h change: ${change.toStringAsFixed(2)}%');
-      return change;
-    } catch (e) {
-      print('❌ Error fetching BTC 24h change from Kraken: $e');
-      return null;
-    }
+    return fetch24hChangeForSymbol('BTC');
   }
 
   /// Prices-screen data.
@@ -222,7 +178,7 @@ class BinancePortfolioService {
       final symbol = coin['symbol'] as String;
       final price = prices[symbol] ?? 0.0;
 
-      final change = await _fetch24hChangeForSymbol(symbol);
+      final change = await fetch24hChangeForSymbol(symbol);
 
       results.add({...coin, 'price': price, 'change': change ?? 0.0});
     }
@@ -230,7 +186,7 @@ class BinancePortfolioService {
     return results;
   }
 
-  Future<double?> _fetch24hChangeForSymbol(String symbol) async {
+  Future<double?> fetch24hChangeForSymbol(String symbol) async {
     final pair = _krakenPair(symbol);
 
     if (pair == null) {

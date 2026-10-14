@@ -27,7 +27,7 @@ class MutualFundDisclosureSection extends StatelessWidget {
         children: [
           Text(
             "Before investing, consider the funds' investment objectives, risks, charges, and expenses. "
-            "Contact IGEG LLC for a prospectus or, if available, a summary prospectus containing this information. "
+            "Contact INVESTORS SOLUTION LLC for a prospectus or, if available, a summary prospectus containing this information. "
             "Read it carefully.",
             style: disclosureTextStyle,
           ),
@@ -51,7 +51,7 @@ class MutualFundDisclosureSection extends StatelessWidget {
 
           // Ordered list items
           Text(
-            "1. IGEG's goal is to make financial expertise broadly accessible and effective in helping people live the lives they want. "
+            "1. INVESTORS SOLUTION LLC's goal is to make financial expertise broadly accessible and effective in helping people live the lives they want. "
             "With assets under administration of \$2.2 trillion, including managed assets of \$1.2 trillion as of March 3, 2020, "
             "we focus on meeting the unique needs of a diverse set of customers: helping more than 6 million people invest their own life savings, "
             "nearly 23,000 businesses manage employee benefit programs, as well as providing nearly 12,500 advisory firms with technology solutions "

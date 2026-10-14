@@ -1,8 +1,7 @@
 import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:http/http.dart' as http;
-import 'dart:convert';
+import 'package:ecommerce_app/services/binance_portfolio_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:lottie/lottie.dart';
@@ -24,13 +23,7 @@ class _TradeScreenState extends State<TradeScreen> {
   bool _loading = false;
   DateTime? _lastUpdated;
 
-  final Map<String, String> coinIds = {
-    'BTC': 'bitcoin',
-    'ETH': 'ethereum',
-    'SOL': 'solana',
-    'MATIC': 'polygon',
-    'USDT': 'tether',
-  };
+  final BinancePortfolioService _priceService = BinancePortfolioService();
 
   final List<String> _currencies = ['BTC', 'ETH', 'SOL', 'MATIC', 'USDT'];
 
@@ -48,54 +41,53 @@ class _TradeScreenState extends State<TradeScreen> {
   }
 
   Future<void> _fetchRate() async {
+    if (!mounted) return;
+
     setState(() => _loading = true);
 
-    final fromId = coinIds[_fromCurrency]!;
-    final toId = coinIds[_toCurrency]!;
+    try {
+      final prices = await _priceService.fetchCurrentPrices([
+        _fromCurrency,
+        _toCurrency,
+      ]);
 
-    final url = Uri.parse(
-      'https://api.coingecko.com/api/v3/simple/price?ids=$fromId,$toId&vs_currencies=usd',
-    );
+      final fromUsd = prices[_fromCurrency.toUpperCase()];
+      final toUsd = prices[_toCurrency.toUpperCase()];
 
-    final response = await http.get(url);
+      if (fromUsd != null && toUsd != null && fromUsd > 0 && toUsd > 0) {
+        debugPrint('From: $_fromCurrency, USD price: $fromUsd');
+        debugPrint('To: $_toCurrency, USD price: $toUsd');
+        debugPrint('Calculated rate: ${toUsd / fromUsd}');
+        final newRate = fromUsd / toUsd;
 
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      final fromUsd = data[fromId]?['usd'];
-      final toUsd = data[toId]?['usd'];
+        if (!mounted) return;
 
-      if (fromUsd != null && toUsd != null && fromUsd > 0) {
-        final newRate = toUsd / fromUsd;
         setState(() {
           _rate = newRate;
           _lastUpdated = DateTime.now();
           _loading = false;
         });
 
-        final userId = FirebaseAuth.instance.currentUser?.uid;
-        if (userId != null) {
-          await FirebaseFirestore.instance
-              .collection('users')
-              .doc(userId)
-              .collection('cached_rates')
-              .doc('$_fromCurrency-$_toCurrency')
-              .set({
-                'rate': newRate,
-                'timestamp': FieldValue.serverTimestamp(),
-              });
-        }
         return;
       }
+
+      throw Exception(
+        'Unable to get prices for $_fromCurrency and $_toCurrency',
+      );
+    } catch (e) {
+      debugPrint('❌ Trade exchange rate error: $e');
+
+      if (!mounted) return;
+
+      setState(() {
+        _rate = 0.0;
+        _loading = false;
+      });
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Failed to fetch exchange rate')),
+      );
     }
-
-    setState(() {
-      _rate = 0.0;
-      _loading = false;
-    });
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Failed to fetch exchange rate')),
-    );
   }
 
   void _showSuccessAnimation() async {

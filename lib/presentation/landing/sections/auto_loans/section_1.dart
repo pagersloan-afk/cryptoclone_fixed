@@ -29,7 +29,7 @@ class AutoLoansHeroBanner extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                "Drive your dream car with IGEG Auto Loans",
+                "Drive your dream car with INVESTORS SOLUTION LLC Auto Loans",
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontFamily: 'Inter',

@@ -12,7 +12,7 @@ class InvestingInsightsSection extends StatelessWidget {
         "img": "assets/images/market-outlook.jpg",
         "title": "2026 Market Outlook",
         "desc":
-            "Insights from the IGEG Investment Institute on global markets, inflation trends, and long‑term opportunities.",
+            "Insights from the INVESTORS SOLUTION LLC Investment Institute on global markets, inflation trends, and long‑term opportunities.",
         "button": "View outlook",
       },
       {

@@ -63,19 +63,18 @@ class _MarketTrendsState extends State<MarketTrends> {
 
       final prices = await _priceService.fetchCurrentPrices(symbols);
 
+      // Use the same public Kraken 24h implementation for every asset.
+      final changes = await Future.wait(
+        symbols.map((symbol) => _priceService.fetch24hChangeForSymbol(symbol)),
+      );
+
       final List<Map<String, dynamic>> coins = [];
 
-      for (final asset in _marketAssets) {
+      for (var i = 0; i < _marketAssets.length; i++) {
+        final asset = _marketAssets[i];
         final symbol = asset['symbol']!;
         final price = prices[symbol] ?? 0.0;
-
-        // The existing BinancePortfolioService currently exposes
-        // BTC 24h change. Keep that value where available.
-        double change = 0.0;
-
-        if (symbol == 'BTC') {
-          change = await _priceService.fetch24hChange() ?? 0.0;
-        }
+        final change = changes[i] ?? 0.0;
 
         // Only include assets for which Kraken returned a valid price.
         if (price <= 0) {
