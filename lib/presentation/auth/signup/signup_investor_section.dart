@@ -18,7 +18,7 @@ class SignupInvestorSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
-          'Do you want to join the Investor Program?',
+          'Are you interested in borrowing or investing?',
           style: TextStyle(
             color: Colors.white,
             fontSize: 16,
@@ -34,7 +34,7 @@ class SignupInvestorSection extends StatelessWidget {
           },
           activeColor: Colors.tealAccent,
           title: const Text(
-            'Join as Investor',
+            'Join as Investor or Borrower',
             style: TextStyle(color: Colors.white),
           ),
         ),

@@ -1,3 +1,4 @@
+import 'package:ecommerce_app/presentation/auth/signup/signup_page.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -416,7 +417,9 @@ class _LoginPromoSectionState extends State<LoginPromoSection> {
               ),
               const SizedBox(width: 12),
               OutlinedButton(
-                onPressed: () {},
+                onPressed: () {
+                  AppNavigator.push(context, const SignupPage());
+                },
                 style: OutlinedButton.styleFrom(
                   padding: EdgeInsets.symmetric(
                     horizontal: isMobile ? 16 : 20,
