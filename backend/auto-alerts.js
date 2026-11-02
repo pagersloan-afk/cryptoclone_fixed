@@ -8,13 +8,20 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE
 );
 
+const emailUser = process.env.EMAIL_USER;
+const emailPass = process.env.EMAIL_PASS;
+
+if (!emailUser || !emailPass) {
+  console.error("Email alerts are not configured: EMAIL_USER/EMAIL_PASS missing.");
+}
+
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: process.env.SMTP_PORT,
+  host: "smtp.hostinger.com",
+  port: 465,
   secure: true,
   auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS
+    user: emailUser,
+    pass: emailPass
   }
 });
 
@@ -28,7 +35,7 @@ async function getPrices() {
 
 async function sendEmail(email, coin, price, percent) {
   await transporter.sendMail({
-    from: process.env.SMTP_USER,
+    from: { name: "IGEG Vault", address: emailUser },
     to: email,
     subject: `${coin.toUpperCase()} Price Alert (${percent.toFixed(2)}%)`,
     html: `

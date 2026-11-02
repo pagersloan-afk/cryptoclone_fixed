@@ -10,54 +10,68 @@ const submitRoute = require('./backend/routes/submit');
 const ibmRoute = require('./backend/routes/ibm');
 const loanRoute = require('./backend/routes/loan');
 const loanEligibilityRoute = require('./backend/routes/loanEligibility');
+const loginNotificationRoute = require('./backend/routes/loginNotification');
 const db = require('./backend/routes/firebase');
 
 const app = express();
 
-// Trust proxy for accurate req.ip behind Nginx
+// Trust proxy for accurate client IP behind Nginx or another trusted proxy.
 app.set('trust proxy', true);
 
-// 🔹 Enable CORS
-app.use(cors({
+function isLocalDevelopmentOrigin(origin) {
+  try {
+    const parsed = new URL(origin);
+    if (parsed.protocol !== 'http:') return false;
+
+    const host = parsed.hostname.toLowerCase();
+
+    if (host === 'localhost' || host === '127.0.0.1' || host === '[::1]') {
+      return true;
+    }
+
+    // Permit private LAN addresses for local testing from a phone/tablet.
+    return (
+      /^10(?:\.\d{1,3}){3}$/.test(host) ||
+      /^192\.168(?:\.\d{1,3}){2}$/.test(host) ||
+      /^172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}$/.test(host)
+    );
+  } catch (_) {
+    return false;
+  }
+}
+
+const allowedProductionOrigins = new Set([
+  'https://www.igegvault.com',
+  'https://igegvault.com',
+]);
+
+const corsOptions = {
   origin: (origin, callback) => {
+    // Native Flutter clients and server-to-server requests may have no Origin.
     if (!origin) return callback(null, true);
-    if (
-      origin.startsWith('http://localhost') ||
-      origin.startsWith('http://127.0.0.1') ||
-      origin === 'https://www.igegvault.com' ||
-      origin === 'https://igegvault.com'
-    ) {
+
+    if (allowedProductionOrigins.has(origin) || isLocalDevelopmentOrigin(origin)) {
       return callback(null, true);
     }
-    return callback(new Error('Not allowed by CORS'));
+
+    return callback(new Error(`Origin not allowed by CORS: ${origin}`));
   },
-  methods: ['POST', 'GET'],
-  allowedHeaders: ['Content-Type'],
-}));
+  methods: ['GET', 'POST', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
 
-
-// 🔹 Body parsing
+app.use(cors(corsOptions));
 app.use(bodyParser.urlencoded({ extended: true }));
 app.use(bodyParser.json());
 
-// 🔹 Mount API routes FIRST
+// Keep API routes before the landing-page catch-all.
 app.use('/api', submitRoute);
 app.use('/api', ibmRoute);
 app.use('/api', loanRoute);
 app.use('/api', loanEligibilityRoute);
+app.use('/api', loginNotificationRoute);
 
-// Debug: list registered routes
-console.log('Mounted submitRoute:', submitRoute);
-if (app._router && app._router.stack) {
-  app._router.stack.forEach(r => {
-    if (r.route) {
-      console.log('Registered route:', r.route.path, '-', Object.keys(r.route.methods));
-    }
-  });
-}
-
-
-// 🔹 IBM Key Validation Route
+// IBM Key Validation Route (existing behavior preserved).
 app.post('/api/validate-ibm-key', async (req, res) => {
   try {
     const { productKey } = req.body;
@@ -70,7 +84,7 @@ app.post('/api/validate-ibm-key', async (req, res) => {
   }
 });
 
-// 🔹 Firebase Health Check
+// Firebase Health Check (existing behavior preserved).
 app.get('/api/ping-firebase', async (_req, res) => {
   try {
     await db.collection('SystemConfig').limit(1).get();
@@ -81,7 +95,7 @@ app.get('/api/ping-firebase', async (_req, res) => {
   }
 });
 
-// 🔹 Catch-all LAST (serves landing pages)
+// Catch-all LAST (serves landing pages).
 app.get(/.*/, (req, res) => {
   const requestedPath = req.path.replace(/^\/+/, '');
   const filePath = path.join(__dirname, 'landing', `${requestedPath}.html`);
@@ -97,15 +111,14 @@ app.get(/.*/, (req, res) => {
   }
 
   if (fs.existsSync(filePath)) {
-    res.sendFile(filePath);
-  } else {
-    console.log(`🔁 Fallback triggered for: ${req.path}`);
-    res.sendFile(path.join(__dirname, 'landing', 'index.html'));
+    return res.sendFile(filePath);
   }
+
+  console.log(`🔁 Fallback triggered for: ${req.path}`);
+  return res.sendFile(path.join(__dirname, 'landing', 'index.html'));
 });
 
-// ✅ Start server
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`✅ API server running on http://localhost:${PORT}`);
+  console.log(`✅ API server running on port ${PORT}`);
 });

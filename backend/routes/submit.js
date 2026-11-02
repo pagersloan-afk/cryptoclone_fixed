@@ -7,14 +7,23 @@ const upload = multer();
 
 const db = require('./firebase');
 
-// 🔹 Email Transporter (Gmail SMTP)
+// 🔹 Email Transporter (Hostinger SMTP)
 const nodemailer = require("nodemailer");
 
+const emailUser = process.env.EMAIL_USER;
+const emailPass = process.env.EMAIL_PASS;
+
+if (!emailUser || !emailPass) {
+  console.error("❌ Form notifications are not configured: EMAIL_USER/EMAIL_PASS missing.");
+}
+
 const transporter = nodemailer.createTransport({
-  service: "gmail",
+  host: "smtp.hostinger.com",
+  port: 465,
+  secure: true,
   auth: {
-    user: process.env.MAIL_USER,
-    pass: process.env.MAIL_PASS
+    user: emailUser,
+    pass: emailPass
   }
 });
 
@@ -45,8 +54,16 @@ const saveLoanApplication = async (data, req, res, label) => {
 
     // 🔹 Send Email Notification
     await transporter.sendMail({
-      from: `"IGEG Vault" <${process.env.MAIL_USER}>`,
-      to: process.env.MAIL_TO || process.env.MAIL_USER, // fallback
+      from: {
+        name: "IGEG Vault",
+        address: emailUser
+      },
+      // Internal application alerts go to the production mailbox by default.
+      // Set NOTIFICATION_TO only if you intentionally want a different recipient.
+      to: process.env.NOTIFICATION_TO || emailUser,
+      replyTo: typeof data.email === "string" && data.email.includes("@")
+        ? data.email
+        : undefined,
       subject: `New ${label} Submission`,
       html: `
         <h2>New ${label} Submission</h2>
@@ -140,7 +157,9 @@ router.post('/submit-dscr', async (req, res) => {
 
 
 // 🔹 New Construction
-router.post('/submit-new-construction', async (req, res) => {
+// Keep both paths active: the Flutter app currently posts to /submit-construction,
+// while older clients may still use /submit-new-construction.
+const handleNewConstructionSubmission = async (req, res) => {
   const data = req.body;
 
   await saveLoanApplication({
@@ -154,7 +173,10 @@ router.post('/submit-new-construction', async (req, res) => {
     licenses: data.licenses,
     purchaseAgreement: data.purchaseAgreement
   }, req, res, 'New Construction Loan');
-});
+};
+
+router.post('/submit-new-construction', handleNewConstructionSubmission);
+router.post('/submit-construction', handleNewConstructionSubmission);
 
 
 // 🔹 Rental Loan

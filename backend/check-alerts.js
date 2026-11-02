@@ -16,13 +16,20 @@ const supabase = createClient(
 // ----------------------
 // EMAIL TRANSPORTER
 // ----------------------
+const emailUser = process.env.EMAIL_USER;
+const emailPass = process.env.EMAIL_PASS;
+
+if (!emailUser || !emailPass) {
+  console.error("Email alerts are not configured: EMAIL_USER/EMAIL_PASS missing.");
+}
+
 const transporter = nodemailer.createTransport({
-  host: process.env.SMTP_HOST,
-  port: process.env.SMTP_PORT,
+  host: "smtp.hostinger.com",
+  port: 465,
   secure: true,
   auth: {
-    user: process.env.SMTP_USER,
-    pass: process.env.SMTP_PASS
+    user: emailUser,
+    pass: emailPass
   }
 });
 
@@ -31,7 +38,7 @@ const transporter = nodemailer.createTransport({
 // ----------------------
 async function sendAlert(email, price, direction) {
   await transporter.sendMail({
-    from: process.env.SMTP_USER,
+    from: { name: "IGEG Vault", address: emailUser },
     to: email,
     subject: `Bitcoin Price Alert: BTC just went ${direction}`,
     html: `
