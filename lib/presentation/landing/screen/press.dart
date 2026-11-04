@@ -45,7 +45,8 @@ class _PressPageState extends State<PressPage> {
     final pageItems = filteredItems.sublist(safeStart, endIndex);
 
     return InvestorsInteriorTemplate(
-      eyebrow: 'Newsroom • Company updates',
+      showContactNavigation: true,
+eyebrow: 'Newsroom • Company updates',
       title: 'Press & media',
       subtitle: 'Company announcements, investor communications and market-related updates published by Investors Solution LLC.',
       breadcrumb: 'Company / Press & media',

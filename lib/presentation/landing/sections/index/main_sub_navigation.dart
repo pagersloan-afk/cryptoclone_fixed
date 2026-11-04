@@ -79,6 +79,7 @@ class SubNavigation extends StatelessWidget {
               spacing: 4,
               runSpacing: 2,
               children: [
+                _item(context, '/mortgage-tools', 'Mortgage Tools', route),
                 _item(context, '/home-loans', 'Home Loans', route),
                 _item(context, '/dscr-rental', 'DSCR Rental', route),
                 _item(context, '/fix-and-flip', 'Fix & Flip', route),

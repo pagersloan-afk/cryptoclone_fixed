@@ -6,7 +6,8 @@ class BusinessPage extends StatelessWidget {
   const BusinessPage({super.key});
   @override
   Widget build(BuildContext context) => InvestorsInteriorTemplate(
-    eyebrow: 'Business & commercial lending',
+      showContactNavigation: true,
+eyebrow: 'Business & commercial lending',
     title: 'Financing for businesses navigating growth, transition or pressure.',
     subtitle: 'ISL considers working capital and commercial financing requests across established businesses, selected startups with strong support, and companies seeking to restructure existing obligations.',
     breadcrumb: 'Financing / Business',

@@ -8,7 +8,8 @@ class AboutPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InvestorsInteriorTemplate(
-      eyebrow: 'About Investors Solution LLC',
+      showContactNavigation: true,
+eyebrow: 'About Investors Solution LLC',
       title: 'A capital and investment firm focused on thoughtful structures and real-world opportunities.',
       subtitle: 'Investors Solution LLC is a New York-based firm working across private credit, structured finance, and investment activities. Our interests span real estate, commercial ventures, entertainment, passive investment opportunities, and market investments such as stocks, bonds, and funds. We approach each opportunity by considering its underlying assets, structure, participants, and risks.',
       breadcrumb: 'Company / About ISL',

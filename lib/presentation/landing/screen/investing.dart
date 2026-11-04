@@ -6,7 +6,8 @@ class InvestingWealthPage extends StatelessWidget {
   const InvestingWealthPage({super.key});
   @override
   Widget build(BuildContext context) => InvestorsInteriorTemplate(
-    eyebrow: 'Investment programs • Markets • Wealth',
+      showContactNavigation: true,
+eyebrow: 'Investment programs • Markets • Wealth',
     title: 'Explore investment approaches with a clear view of risk and structure.',
     subtitle: 'Investors Solution’s investment information spans passive investment interests and market-based strategies, including trading, stocks, bonds and mutual-fund-related opportunities.',
     breadcrumb: 'Investment / Overview',

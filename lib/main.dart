@@ -17,6 +17,7 @@ import 'package:ecommerce_app/presentation/landing/screen/investor_benefits.dart
 import 'package:ecommerce_app/presentation/landing/screen/legal.dart';
 import 'package:ecommerce_app/presentation/landing/screen/loan_form.dart';
 import 'package:ecommerce_app/presentation/landing/screen/mutual_fund.dart';
+import 'package:ecommerce_app/presentation/landing/screen/mortgage_tools.dart';
 import 'package:ecommerce_app/presentation/landing/screen/mutual_fund_application.dart';
 import 'package:ecommerce_app/presentation/landing/screen/new_construction.dart';
 import 'package:ecommerce_app/presentation/landing/screen/personal_loans.dart';
@@ -171,6 +172,7 @@ class MyApp extends StatelessWidget {
           '/dscr-rental': (_) => const DscrRentalPage(),
           '/fix-and-flip': (_) => const FixAndFlipPage(),
           '/home-loans': (_) => const HomeLoansPage(),
+          '/mortgage-tools': (_) => const MortgageToolsPage(),
           '/new-construction': (_) => const NewConstructionPage(),
           '/personal-loans': (_) => const PersonalLoansPage(),
 
