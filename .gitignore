@@ -46,6 +46,8 @@ app.*.map.json
 
 # Firebase service account keys (critical!)
 firebase-admin-tools/serviceAccountKey.json
+*firebase-adminsdk*.json
+*serviceAccountKey*.json
 
 # Firebase emulators and local state
 .firebase/
