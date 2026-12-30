@@ -123,7 +123,7 @@ class _DepositSheetState extends State<DepositSheet> {
             style: TextStyle(color: Colors.white),
           ),
           content: const Text(
-            'Your deposit request has been submitted. '
+            'Your deposit request has been successfully submitted. '
             'It will be reflected after admin approval.',
             style: TextStyle(color: Colors.white70),
           ),

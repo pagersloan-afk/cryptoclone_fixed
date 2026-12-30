@@ -57,6 +57,7 @@ class LandingMobileDrawer extends StatelessWidget {
             _navItem(context, 'Commercial Financing', '/commercial', currentRoute),
             _navItem(context, 'Business Financing', '/business', currentRoute),
             _navItem(context, 'Home Loans', '/home-loans', currentRoute),
+            _navItem(context, 'Mortgage & Real Estate Tools', '/mortgage-tools', currentRoute),
             _navItem(context, 'Personal Loans', '/personal-loans', currentRoute),
             _navItem(context, 'Auto Loans', '/auto-loans', currentRoute),
             _navItem(context, 'DSCR Rental Loans', '/dscr-rental', currentRoute),
